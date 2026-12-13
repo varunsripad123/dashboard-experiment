@@ -83,18 +83,21 @@ def static_checks(folder):
     for k in spec["layout"]["row_key"]:
         if k not in want: problems.append(f"row_key {k} is not a column")
     for c in spec["data_contracts"]:
-        if c["field"].split(".")[0] not in tables: problems.append(f"contract field {c['field']} is not in a table the query reads")
+        if c["field"].split(".")[0].lower() not in {t.lower() for t in tables}: problems.append(f"contract field {c['field']} is not in a table the query reads")
         if c["on_unknown_value"].endswith("_flag") and not any("expect_flagged" in t for t in tests):
             problems.append(f"contract on {c['field']} flags unknown values, but no test has expect_flagged")
     return problems
 
 
 def contract_sql(c):
+    """A query listing the values of a contract's field that are outside its allowed values."""
     table, col = c["field"].split(".")
     a = c["allowed_values"]
-    return (f"SELECT '{c['field']}' AS field, t.{col} AS unknown_value, COUNT(*) AS rows_affected, '{c['on_unknown_value']}' AS handling "
-            f"FROM {table} t LEFT JOIN {a['table']} a ON a.{a['column']} = t.{col} WHERE a.{a['column']} IS NULL "
-            f"GROUP BY t.{col} ORDER BY t.{col};")
+    head = f"SELECT '{c['field']}' AS field, t.{col} AS unknown_value, COUNT(*) AS rows_affected, '{c['on_unknown_value']}' AS handling FROM {table} t "
+    if "values" in a:
+        listed = ", ".join("'" + v.replace("'", "''") + "'" for v in a["values"])
+        return head + f"WHERE t.{col} IS NOT NULL AND BINARY t.{col} NOT IN ({listed}) GROUP BY t.{col} ORDER BY t.{col};"
+    return head + f"LEFT JOIN {a['table']} a ON a.{a['column']} = t.{col} WHERE a.{a['column']} IS NULL GROUP BY t.{col} ORDER BY t.{col};"
 
 
 def same(got, want):
@@ -105,7 +108,8 @@ def same(got, want):
 
 def sql_value(v):
     if v is None: return "NULL"
-    if isinstance(v, dict): return f"DATE '2026-12-01' - INTERVAL {int(v['days_ago'])} DAY"
+    if isinstance(v, dict):   # {"days_ago": 30} or {"days_ago": 30, "time": "09:30:00"}; "today" in tests is 2026-12-01
+        return f"TIMESTAMP('2026-12-01 {v.get('time', '00:00:00')}') - INTERVAL {int(v['days_ago'])} DAY"
     return str(v) if isinstance(v, (int, float)) else "'" + str(v).replace("'", "''") + "'"
 
 
@@ -144,7 +148,8 @@ def check(folder):
         print("static checks failed; tests not run"); return 1
     print("pass  spec matches the schema; query is one read-only SELECT; parameters, sources and columns match the spec")
     schema = open(os.path.join(SETUP, "schema.sql")).read().split("USE fineract_exp;")[1] + \
-             open(os.path.join(SETUP, "par_extension.sql")).read().split("-- PAR-DATA")[0]
+             open(os.path.join(SETUP, "par_extension.sql")).read().split("-- PAR-DATA")[0] + \
+             open(os.path.join(HERE, "..", "extraction", "db", "citibuy_schema.sql")).read()
     types = {c["header"]: c["type"] for c in spec["layout"]["columns"]}
     key = spec["layout"]["row_key"]
     failed = 0
@@ -157,7 +162,8 @@ def check(folder):
             for h, v in zip(header, r):
                 if v == "NULL": continue
                 if types[h] == "count" and not re.fullmatch(r"\d+", v): bad.append(f"{h} is not a whole number: {v}")
-                if types[h] == "amount" and not re.fullmatch(r"-?\d+\.\d+", v): bad.append(f"{h} is not an amount: {v}")
+                if types[h] == "amount" and not re.fullmatch(r"-?\d+(\.\d+)?", v): bad.append(f"{h} is not an amount: {v}")
+                if types[h] == "date" and not re.fullmatch(r"\d{4}-\d\d-\d\d( \d\d:\d\d:\d\d)?", v): bad.append(f"{h} is not a date: {v}")
         if "expect_sections" in t:
             n = len({r[0] for r in rows})
             if n != t["expect_sections"]: bad.append(f"expected {t['expect_sections']} section(s), got {n}")
@@ -166,9 +172,9 @@ def check(folder):
         for col, want in t.get("expect_totals", {}).items():
             got = sum(float(r[header.index(col)]) for r in rows)
             if not same(str(got), want): bad.append(f"total {col}: expected {want}, got {got:g}")
-        for want in t["expect"]:
+        for want in t.get("expect", []):
             keys = {k: want[k] for k in key if k in want}
-            match = [r for r in rows if all(r[header.index(k)] == v for k, v in keys.items())]
+            match = [r for r in rows if all(r[header.index(k)] == ("NULL" if v is None else str(v)) for k, v in keys.items())]
             if len(match) != 1:
                 bad.append(f"no single row for {keys}"); continue
             for k, v in want.items():
@@ -271,7 +277,9 @@ def describe(folder):
     word = {"exclude_silently": "left out, with no warning", "exclude_and_flag": "left out, and listed in a warning",
             "show_and_flag": "shown in its own section, and listed in a warning", "show_silently": "shown as it is, with no warning"}
     for c in spec["data_contracts"]:
-        print(f"- {c['field']} must be a value in {c['allowed_values']['table']}.{c['allowed_values']['column']}; anything else is {word[c['on_unknown_value']]}")
+        a = c["allowed_values"]
+        where = "one of " + ", ".join(a["values"]) if "values" in a else f"a value in {a['table']}.{a['column']}"
+        print(f"- {c['field']} must be {where}; anything else is {word[c['on_unknown_value']]}")
     print("\nBehaviour that is tested:")
     for t in tests: print(f"- {t['case']}")
     print(f"\nReads: {', '.join(spec['sources'])}")

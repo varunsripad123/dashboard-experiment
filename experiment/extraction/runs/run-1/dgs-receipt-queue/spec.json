@@ -1,0 +1,55 @@
+{
+  "dashboard_id": "dgs-receipt-queue",
+  "title": "DGS Receipt Queue (unapproved and recently changed receipts with their last approvers)",
+  "version": "1.0",
+  "owner": "dgs-fiscal",
+  "query": "query.sql",
+  "tests": "tests.json",
+
+  "sources": ["RECEIPT_HEADER", "RECEIPT_ROUTING", "LOCATION"],
+
+  "parameters": [
+    {"name": "receiptWindowDays", "meaning": "how many days back a receipt that is not waiting for approval may have last been changed and still be shown; counted from midnight at the start of today"}
+  ],
+
+  "layout": {
+    "columns": [
+      {"header": "Receipt ID", "type": "text", "meaning": "the receipt's id"},
+      {"header": "PO Number", "type": "text", "meaning": "purchase order number on the receipt"},
+      {"header": "Release Number", "type": "count", "meaning": "release number on the receipt"},
+      {"header": "Receipt Status", "type": "text", "meaning": "receipt status code with its description, or the bare code when the code is not a known one"},
+      {"header": "Agency", "type": "text", "meaning": "agency of the receipt; always DGS"},
+      {"header": "Business Unit", "type": "text", "meaning": "description of the receipt's location"},
+      {"header": "Description", "type": "text", "meaning": "short description of the receipt"},
+      {"header": "Date Created", "type": "date", "meaning": "when the receipt was created"},
+      {"header": "Owner", "type": "text", "meaning": "user who owns the receipt"},
+      {"header": "Approver", "type": "text", "meaning": "an approver at the last step of the receipt's approval path"},
+      {"header": "Proxy Approver", "type": "text", "meaning": "user standing in for that approver, if any"},
+      {"header": "Date Requested", "type": "date", "meaning": "when approval was requested from that approver"}
+    ],
+    "row_key": ["Receipt ID", "Approver"]
+  },
+
+  "data_contracts": [
+    {
+      "field": "RECEIPT_HEADER.CURRENT_HDR_STATUS",
+      "allowed_values": {"values": ["5CA", "5CR", "5CRT", "5CI"]},
+      "on_unknown_value": "show_silently"
+    },
+    {
+      "field": "RECEIPT_HEADER.DEPT_NBR_PREFIX",
+      "allowed_values": {"values": ["DGS"]},
+      "on_unknown_value": "exclude_silently"
+    },
+    {
+      "field": "RECEIPT_HEADER.LOCATION_NBR",
+      "allowed_values": {"table": "LOCATION", "column": "LOCATION_NBR"},
+      "on_unknown_value": "exclude_silently"
+    }
+  ],
+
+  "delivery": {
+    "viewer": "deephaven",
+    "defaults": {"receiptWindowDays": "365"}
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "base": {
+    "LOCATION": [{"LOCATION_NBR": "L1", "DESC_TEXT": "DGS - FISCAL SECTION"}]
+  },
+  "row_defaults": {
+    "RECEIPT_HEADER": {"PO_NBR": "P100", "RELEASE_NBR": 1, "CURRENT_HDR_STATUS": "5CR", "RECEIPT_OWNER_ID": "owner1",
+                       "LOCATION_NBR": "L1", "SHORT_DESC": "Paper", "DEPT_NBR_PREFIX": "DGS"},
+    "RECEIPT_ROUTING": {"RECEIPT_APPROVER_TYPE": "U", "RECEIPT_APPROVER": "approver1", "ORDER_SEQUENCE": 1}
+  },
+  "tests": [
+    {
+      "case": "a DGS receipt awaiting approval is shown with every column and its status spelled out; no purchase order or vendor record is needed",
+      "given": {
+        "RECEIPT_HEADER": [{"RECEIPT_ID": "R1", "PO_NBR": "P777", "RELEASE_NBR": 3, "SHORT_DESC": "Toner", "RECEIPT_OWNER_ID": "jdoe",
+                            "DATE_CREATED": {"days_ago": 20, "time": "09:30:00"}, "DATE_LAST_UPDATED": {"days_ago": 5}}],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1", "RECEIPT_APPROVER": "asmith", "PROXY_USER_ID": "bjones",
+                             "RECEIPT_REQ_APP_DATE": {"days_ago": 19, "time": "14:00:00"}}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R1", "Approver": "asmith", "PO Number": "P777", "Release Number": 3,
+                  "Receipt Status": "5CR - Ready for Approval", "Agency": "DGS", "Business Unit": "DGS - FISCAL SECTION",
+                  "Description": "Toner", "Date Created": "2026-11-11 09:30:00", "Owner": "jdoe",
+                  "Proxy Approver": "bjones", "Date Requested": "2026-11-12 14:00:00"}]
+    },
+    {
+      "case": "ready, returned and in-progress receipts are always shown, however old and even with no last-updated date",
+      "given": {
+        "RECEIPT_HEADER": [
+          {"RECEIPT_ID": "R1", "CURRENT_HDR_STATUS": "5CR", "DATE_LAST_UPDATED": {"days_ago": 2000}},
+          {"RECEIPT_ID": "R2", "CURRENT_HDR_STATUS": "5CRT", "DATE_LAST_UPDATED": {"days_ago": 2000}},
+          {"RECEIPT_ID": "R3", "CURRENT_HDR_STATUS": "5CI", "DATE_LAST_UPDATED": null}
+        ],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1"}, {"RECEIPT_ID": "R2"}, {"RECEIPT_ID": "R3"}]
+      },
+      "expect_rows": 3,
+      "expect": [
+        {"Receipt ID": "R1", "Approver": "approver1", "Receipt Status": "5CR - Ready for Approval"},
+        {"Receipt ID": "R2", "Approver": "approver1", "Receipt Status": "5CRT - Returned"},
+        {"Receipt ID": "R3", "Approver": "approver1", "Receipt Status": "5CI - In Progress"}
+      ]
+    },
+    {
+      "case": "an approved receipt is shown only when it was last updated inside the window",
+      "given": {
+        "RECEIPT_HEADER": [
+          {"RECEIPT_ID": "R1", "CURRENT_HDR_STATUS": "5CA", "DATE_LAST_UPDATED": {"days_ago": 364}},
+          {"RECEIPT_ID": "R2", "CURRENT_HDR_STATUS": "5CA", "DATE_LAST_UPDATED": {"days_ago": 366}}
+        ],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1"}, {"RECEIPT_ID": "R2"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R1", "Approver": "approver1", "Receipt Status": "5CA - Approved"}]
+    },
+    {
+      "case": "the window starts just after midnight N days ago: an approved receipt updated at exactly that midnight is left out, one second later is shown",
+      "given": {
+        "RECEIPT_HEADER": [
+          {"RECEIPT_ID": "R1", "CURRENT_HDR_STATUS": "5CA", "DATE_LAST_UPDATED": {"days_ago": 365}},
+          {"RECEIPT_ID": "R2", "CURRENT_HDR_STATUS": "5CA", "DATE_LAST_UPDATED": {"days_ago": 365, "time": "00:00:01"}}
+        ],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1"}, {"RECEIPT_ID": "R2"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R2", "Approver": "approver1"}]
+    },
+    {
+      "case": "the window is counted from midnight today, not from the current time of day",
+      "given": {
+        "RECEIPT_HEADER": [
+          {"RECEIPT_ID": "R1", "CURRENT_HDR_STATUS": "5CA", "DATE_LAST_UPDATED": {"days_ago": 1, "time": "06:00:00"}},
+          {"RECEIPT_ID": "R2", "CURRENT_HDR_STATUS": "5CA", "DATE_LAST_UPDATED": {"days_ago": 2, "time": "18:00:00"}}
+        ],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1"}, {"RECEIPT_ID": "R2"}]
+      },
+      "params": {"receiptWindowDays": "1"},
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R1", "Approver": "approver1"}]
+    },
+    {
+      "case": "the window length comes from receiptWindowDays",
+      "given": {
+        "RECEIPT_HEADER": [
+          {"RECEIPT_ID": "R1", "CURRENT_HDR_STATUS": "5CA", "DATE_LAST_UPDATED": {"days_ago": 20}},
+          {"RECEIPT_ID": "R2", "CURRENT_HDR_STATUS": "5CA", "DATE_LAST_UPDATED": {"days_ago": 40}},
+          {"RECEIPT_ID": "R3", "CURRENT_HDR_STATUS": "5CI", "DATE_LAST_UPDATED": {"days_ago": 40}}
+        ],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1"}, {"RECEIPT_ID": "R2"}, {"RECEIPT_ID": "R3"}]
+      },
+      "params": {"receiptWindowDays": "30"},
+      "expect_rows": 2,
+      "expect": [{"Receipt ID": "R1", "Approver": "approver1"}, {"Receipt ID": "R3", "Approver": "approver1"}]
+    },
+    {
+      "case": "an approved receipt with no last-updated date is left out",
+      "given": {
+        "RECEIPT_HEADER": [{"RECEIPT_ID": "R1", "CURRENT_HDR_STATUS": "5CA", "DATE_LAST_UPDATED": null}],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1"}]
+      },
+      "expect_rows": 0
+    },
+    {
+      "case": "a status code nobody listed is treated like approved: shown with the bare code only when updated inside the window",
+      "given": {
+        "RECEIPT_HEADER": [
+          {"RECEIPT_ID": "R1", "CURRENT_HDR_STATUS": "5CX", "DATE_LAST_UPDATED": {"days_ago": 10}},
+          {"RECEIPT_ID": "R2", "CURRENT_HDR_STATUS": "5CX", "DATE_LAST_UPDATED": {"days_ago": 500}}
+        ],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1"}, {"RECEIPT_ID": "R2"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R1", "Approver": "approver1", "Receipt Status": "5CX"}]
+    },
+    {
+      "case": "a receipt with no status is shown with a blank status only when updated inside the window",
+      "given": {
+        "RECEIPT_HEADER": [
+          {"RECEIPT_ID": "R1", "CURRENT_HDR_STATUS": null, "DATE_LAST_UPDATED": {"days_ago": 10}},
+          {"RECEIPT_ID": "R2", "CURRENT_HDR_STATUS": null, "DATE_LAST_UPDATED": {"days_ago": 500}},
+          {"RECEIPT_ID": "R3", "CURRENT_HDR_STATUS": null, "DATE_LAST_UPDATED": null}
+        ],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1"}, {"RECEIPT_ID": "R2"}, {"RECEIPT_ID": "R3"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R1", "Approver": "approver1", "Receipt Status": null}]
+    },
+    {
+      "case": "a receipt of another agency, or of no agency, is left out",
+      "given": {
+        "RECEIPT_HEADER": [
+          {"RECEIPT_ID": "R1"},
+          {"RECEIPT_ID": "R2", "DEPT_NBR_PREFIX": "DPW"},
+          {"RECEIPT_ID": "R3", "DEPT_NBR_PREFIX": null}
+        ],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1"}, {"RECEIPT_ID": "R2"}, {"RECEIPT_ID": "R3"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R1", "Approver": "approver1", "Agency": "DGS"}]
+    },
+    {
+      "case": "a receipt whose location is not in the location list, or that has no location, is left out",
+      "given": {
+        "RECEIPT_HEADER": [
+          {"RECEIPT_ID": "R1"},
+          {"RECEIPT_ID": "R2", "LOCATION_NBR": "L404"},
+          {"RECEIPT_ID": "R3", "LOCATION_NBR": null}
+        ],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1"}, {"RECEIPT_ID": "R2"}, {"RECEIPT_ID": "R3"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R1", "Approver": "approver1"}]
+    },
+    {
+      "case": "a receipt with no approval path is left out, even when it is awaiting approval",
+      "given": {
+        "RECEIPT_HEADER": [{"RECEIPT_ID": "R1"}, {"RECEIPT_ID": "R2"}],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R1", "Approver": "approver1"}]
+    },
+    {
+      "case": "only the approver at the highest step of the path is shown, with that step's proxy and request date",
+      "given": {
+        "RECEIPT_HEADER": [{"RECEIPT_ID": "R1"}],
+        "RECEIPT_ROUTING": [
+          {"RECEIPT_ID": "R1", "RECEIPT_APPROVER": "first", "ORDER_SEQUENCE": 1, "PROXY_USER_ID": "p1", "RECEIPT_REQ_APP_DATE": {"days_ago": 9}},
+          {"RECEIPT_ID": "R1", "RECEIPT_APPROVER": "second", "ORDER_SEQUENCE": 2, "PROXY_USER_ID": "p2", "RECEIPT_REQ_APP_DATE": {"days_ago": 8}},
+          {"RECEIPT_ID": "R1", "RECEIPT_APPROVER": "third", "ORDER_SEQUENCE": 10, "PROXY_USER_ID": null, "RECEIPT_REQ_APP_DATE": {"days_ago": 7}}
+        ]
+      },
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R1", "Approver": "third", "Proxy Approver": null, "Date Requested": "2026-11-24 00:00:00"}]
+    },
+    {
+      "case": "surprising: the highest step is shown even when an earlier step is the one still waiting (approval dates are not looked at)",
+      "given": {
+        "RECEIPT_HEADER": [{"RECEIPT_ID": "R1"}],
+        "RECEIPT_ROUTING": [
+          {"RECEIPT_ID": "R1", "RECEIPT_APPROVER": "waiting", "ORDER_SEQUENCE": 1, "RECEIPT_REQ_APP_DATE": {"days_ago": 9}, "APPROVAL_DATE": null},
+          {"RECEIPT_ID": "R1", "RECEIPT_APPROVER": "notyet", "ORDER_SEQUENCE": 2, "RECEIPT_REQ_APP_DATE": null, "APPROVAL_DATE": null}
+        ]
+      },
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R1", "Approver": "notyet", "Date Requested": null}]
+    },
+    {
+      "case": "surprising: approvers who share the highest step each get their own row for the same receipt",
+      "given": {
+        "RECEIPT_HEADER": [{"RECEIPT_ID": "R1"}],
+        "RECEIPT_ROUTING": [
+          {"RECEIPT_ID": "R1", "RECEIPT_APPROVER": "early", "ORDER_SEQUENCE": 1},
+          {"RECEIPT_ID": "R1", "RECEIPT_APPROVER": "tieA", "ORDER_SEQUENCE": 2},
+          {"RECEIPT_ID": "R1", "RECEIPT_APPROVER": "tieB", "ORDER_SEQUENCE": 2}
+        ]
+      },
+      "expect_rows": 2,
+      "expect": [{"Receipt ID": "R1", "Approver": "tieA"}, {"Receipt ID": "R1", "Approver": "tieB"}]
+    },
+    {
+      "case": "the highest step is worked out separately for each receipt",
+      "given": {
+        "RECEIPT_HEADER": [{"RECEIPT_ID": "R1"}, {"RECEIPT_ID": "R2"}],
+        "RECEIPT_ROUTING": [
+          {"RECEIPT_ID": "R1", "RECEIPT_APPROVER": "a1", "ORDER_SEQUENCE": 1},
+          {"RECEIPT_ID": "R1", "RECEIPT_APPROVER": "a2", "ORDER_SEQUENCE": 5},
+          {"RECEIPT_ID": "R2", "RECEIPT_APPROVER": "b1", "ORDER_SEQUENCE": 2},
+          {"RECEIPT_ID": "R2", "RECEIPT_APPROVER": "b2", "ORDER_SEQUENCE": 1}
+        ]
+      },
+      "expect_rows": 2,
+      "expect": [{"Receipt ID": "R1", "Approver": "a2"}, {"Receipt ID": "R2", "Approver": "b1"}]
+    },
+    {
+      "case": "surprising: status codes are spelled out in every text column, so a description, owner or proxy that is exactly a code is rewritten too",
+      "given": {
+        "RECEIPT_HEADER": [{"RECEIPT_ID": "R1", "SHORT_DESC": "5CI", "RECEIPT_OWNER_ID": "5CA"}],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1", "PROXY_USER_ID": "5CRT"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R1", "Approver": "approver1", "Description": "5CI - In Progress", "Owner": "5CA - Approved",
+                  "Proxy Approver": "5CRT - Returned", "Receipt Status": "5CR - Ready for Approval"}]
+    },
+    {
+      "case": "surprising: a PO number or business unit name that is exactly a status code is rewritten as well",
+      "given": {
+        "LOCATION": [{"LOCATION_NBR": "L1", "DESC_TEXT": "5CR"}],
+        "RECEIPT_HEADER": [{"RECEIPT_ID": "R1", "PO_NBR": "5CA"}],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R1", "Approver": "approver1", "PO Number": "5CA - Approved", "Business Unit": "5CR - Ready for Approval"}]
+    },
+    {
+      "case": "only a cell that is exactly a code is rewritten: text that merely contains a code, or has it in lower case, is left alone",
+      "given": {
+        "RECEIPT_HEADER": [{"RECEIPT_ID": "R1", "SHORT_DESC": "5CI items", "RECEIPT_OWNER_ID": "5ca"}],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R1", "Approver": "approver1", "Description": "5CI items", "Owner": "5ca"}]
+    },
+    {
+      "case": "blank fields on a shown receipt stay blank",
+      "given": {
+        "LOCATION": [{"LOCATION_NBR": "L1", "DESC_TEXT": null}],
+        "RECEIPT_HEADER": [{"RECEIPT_ID": "R1", "PO_NBR": null, "RELEASE_NBR": null, "SHORT_DESC": null, "RECEIPT_OWNER_ID": null, "DATE_CREATED": null}],
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R1"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Receipt ID": "R1", "Approver": "approver1", "PO Number": null, "Release Number": null, "Business Unit": null,
+                  "Description": null, "Date Created": null, "Owner": null, "Proxy Approver": null, "Date Requested": null}]
+    },
+    {
+      "case": "approval steps that belong to no existing receipt produce nothing",
+      "given": {
+        "RECEIPT_ROUTING": [{"RECEIPT_ID": "R404"}]
+      },
+      "expect_rows": 0
+    }
+  ]
+}

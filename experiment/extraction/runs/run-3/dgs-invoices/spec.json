@@ -1,0 +1,75 @@
+{
+  "dashboard_id": "dgs-invoices",
+  "title": "DGS Invoices (open and recently paid or cancelled)",
+  "version": "1.0",
+  "owner": "dgs-fiscal",
+  "query": "query.sql",
+  "tests": "tests.json",
+
+  "sources": ["INVOICE_HDR", "VENDOR", "PO_HEADER", "BLANKET_CONTROL"],
+
+  "parameters": [
+    {"name": "invoiceWindowDays", "meaning": "how many days back a paid or cancelled invoice may have last been modified and still be shown; open invoices are always shown"}
+  ],
+
+  "layout": {
+    "columns": [
+      {"header": "Invoice ID", "type": "text", "meaning": "the invoice's identifier in the purchasing system"},
+      {"header": "PO Number", "type": "text", "meaning": "purchase order the invoice was raised against"},
+      {"header": "Release Number", "type": "count", "meaning": "release of that purchase order"},
+      {"header": "Vendor ID", "type": "text", "meaning": "vendor number recorded on the invoice"},
+      {"header": "Vendor Name", "type": "text", "meaning": "name of that vendor"},
+      {"header": "Invoice Number", "type": "text", "meaning": "the vendor's invoice number"},
+      {"header": "Invoice Date", "type": "date", "meaning": "date on the invoice"},
+      {"header": "Amount", "type": "amount", "meaning": "invoice amount"},
+      {"header": "Invoice Status", "type": "text", "meaning": "invoice status code with its description, or the bare code when the code is not a known one"},
+      {"header": "Last Modified", "type": "date", "meaning": "when the invoice was last updated"},
+      {"header": "PO Status", "type": "text", "meaning": "purchase order status code with its description, or the bare code when the code is not a known one"},
+      {"header": "PO Date", "type": "date", "meaning": "date of the purchase order"},
+      {"header": "PO Cost", "type": "amount", "meaning": "actual cost of the purchase order"},
+      {"header": "PO Type", "type": "text", "meaning": "Release when a DGS blanket contract with an end date exists for the PO number, otherwise Open Market"},
+      {"header": "Contract End Date", "type": "date", "meaning": "end date of the DGS blanket contract, blank when there is none"},
+      {"header": "Contract Dollar Limit", "type": "amount", "meaning": "dollar limit of the DGS blanket contract, blank when there is none"},
+      {"header": "Contract Amount Spent", "type": "amount", "meaning": "amount spent to date against the DGS blanket contract, blank when there is none"}
+    ],
+    "row_key": ["Invoice ID"]
+  },
+
+  "data_contracts": [
+    {
+      "field": "INVOICE_HDR.INVOICE_STATUS",
+      "allowed_values": {"values": ["4II", "4IR", "4IA", "4IP", "4IC", "4IRT"]},
+      "on_unknown_value": "show_silently"
+    },
+    {
+      "field": "PO_HEADER.CURRENT_HDR_STATUS",
+      "allowed_values": {"values": ["3PRS", "3PS", "3PRT", "3PRA", "3PPR", "3PI", "3PCR", "3PCO"]},
+      "on_unknown_value": "show_silently"
+    },
+    {
+      "field": "PO_HEADER.DEPT_NBR_PREFIX_REF",
+      "allowed_values": {"values": ["DGS"]},
+      "on_unknown_value": "exclude_silently"
+    },
+    {
+      "field": "BLANKET_CONTROL.DEPT_NBR_PRFX",
+      "allowed_values": {"values": ["DGS"]},
+      "on_unknown_value": "exclude_silently"
+    },
+    {
+      "field": "INVOICE_HDR.VENDOR_NBR",
+      "allowed_values": {"table": "VENDOR", "column": "VENDOR_NBR"},
+      "on_unknown_value": "exclude_silently"
+    },
+    {
+      "field": "INVOICE_HDR.PO_NBR",
+      "allowed_values": {"table": "PO_HEADER", "column": "PO_NBR"},
+      "on_unknown_value": "exclude_silently"
+    }
+  ],
+
+  "delivery": {
+    "viewer": "deephaven",
+    "defaults": {"invoiceWindowDays": "365"}
+  }
+}

@@ -1,0 +1,325 @@
+{
+  "base": {
+    "VENDOR": [{"VENDOR_NBR": "V1", "NAME": "Acme Supply"}],
+    "PO_HEADER": [{"PO_NBR": "P100", "RELEASE_NBR": 1, "DEPT_NBR_PREFIX_REF": "DGS", "CURRENT_HDR_STATUS": "3PS",
+                   "PO_DATE": {"days_ago": 100}, "ACTUAL_COST": 5000, "VEND_ID": "V1"}]
+  },
+  "row_defaults": {
+    "INVOICE_HDR": {"PO_NBR": "P100", "RELEASE_NBR": 1, "INVOICE_NBR": "INV-1", "INVOICE_DATE": {"days_ago": 40},
+                    "INVOICE_STATUS": "4II", "INVOICE_AMT": 100, "UPDATED_DATE": {"days_ago": 10}, "VENDOR_NBR": "V1"},
+    "PO_HEADER": {"RELEASE_NBR": 1, "DEPT_NBR_PREFIX_REF": "DGS", "CURRENT_HDR_STATUS": "3PS",
+                  "PO_DATE": {"days_ago": 100}, "ACTUAL_COST": 5000, "VEND_ID": "V1"},
+    "BLANKET_CONTROL": {"RELEASE_NBR": 0, "DEPT_NBR_PRFX": "DGS", "BLANKET_END_DATE": {"days_ago": -30},
+                        "BLANKET_DOLLAR_LIMIT": 50000, "BLANKET_DOLLAR_TODATE": 12000}
+  },
+  "tests": [
+    {
+      "case": "an open invoice on a DGS purchase order with no contract is shown as Open Market, with every column filled from the invoice, its vendor and its purchase order",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_DATE": {"days_ago": 40, "time": "08:15:00"}, "UPDATED_DATE": {"days_ago": 10, "time": "09:30:00"}}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "PO Number": "P100", "Release Number": 1, "Vendor ID": "V1", "Vendor Name": "Acme Supply",
+                  "Invoice Number": "INV-1", "Invoice Date": "2026-10-22 08:15:00", "Amount": 100,
+                  "Invoice Status": "4II - In Progress", "Last Modified": "2026-11-21 09:30:00", "PO Status": "3PS - Sent",
+                  "PO Date": "2026-08-23 00:00:00", "PO Cost": 5000, "PO Type": "Open Market",
+                  "Contract End Date": null, "Contract Dollar Limit": null, "Contract Amount Spent": null}]
+    },
+    {
+      "case": "an invoice whose PO number has a DGS contract is shown as Release with the contract's end date, limit and amount spent",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1"}],
+        "BLANKET_CONTROL": [{"PO_NBR": "P100"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": "2026-12-31 00:00:00", "PO Type": "Release",
+                  "Contract Dollar Limit": 50000, "Contract Amount Spent": 12000}]
+    },
+    {
+      "case": "each of the six known invoice status codes is shown with its description",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_STATUS": "4II"}, {"ID": "2", "INVOICE_STATUS": "4IR"}, {"ID": "3", "INVOICE_STATUS": "4IA"},
+                        {"ID": "4", "INVOICE_STATUS": "4IP"}, {"ID": "5", "INVOICE_STATUS": "4IC"}, {"ID": "6", "INVOICE_STATUS": "4IRT"}]
+      },
+      "expect_rows": 6,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "Invoice Status": "4II - In Progress"},
+                 {"Invoice ID": "2", "Contract End Date": null, "Invoice Status": "4IR - Ready for Approval"},
+                 {"Invoice ID": "3", "Contract End Date": null, "Invoice Status": "4IA - Approved for Payment"},
+                 {"Invoice ID": "4", "Contract End Date": null, "Invoice Status": "4IP - Paid"},
+                 {"Invoice ID": "5", "Contract End Date": null, "Invoice Status": "4IC - Cancelled"},
+                 {"Invoice ID": "6", "Contract End Date": null, "Invoice Status": "4IRT - Returned"}]
+    },
+    {
+      "case": "each of the eight known purchase order status codes is shown with its description; closed purchase orders are not left out",
+      "given": {
+        "PO_HEADER": [{"PO_NBR": "A1", "CURRENT_HDR_STATUS": "3PRS"}, {"PO_NBR": "A2", "CURRENT_HDR_STATUS": "3PS"},
+                      {"PO_NBR": "A3", "CURRENT_HDR_STATUS": "3PRT"}, {"PO_NBR": "A4", "CURRENT_HDR_STATUS": "3PRA"},
+                      {"PO_NBR": "A5", "CURRENT_HDR_STATUS": "3PPR"}, {"PO_NBR": "A6", "CURRENT_HDR_STATUS": "3PI"},
+                      {"PO_NBR": "A7", "CURRENT_HDR_STATUS": "3PCR"}, {"PO_NBR": "A8", "CURRENT_HDR_STATUS": "3PCO"}],
+        "INVOICE_HDR": [{"ID": "1", "PO_NBR": "A1"}, {"ID": "2", "PO_NBR": "A2"}, {"ID": "3", "PO_NBR": "A3"}, {"ID": "4", "PO_NBR": "A4"},
+                        {"ID": "5", "PO_NBR": "A5"}, {"ID": "6", "PO_NBR": "A6"}, {"ID": "7", "PO_NBR": "A7"}, {"ID": "8", "PO_NBR": "A8"}]
+      },
+      "expect_rows": 8,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "PO Status": "3PRS - Ready to Send"},
+                 {"Invoice ID": "2", "Contract End Date": null, "PO Status": "3PS - Sent"},
+                 {"Invoice ID": "3", "Contract End Date": null, "PO Status": "3PRT - Returned"},
+                 {"Invoice ID": "4", "Contract End Date": null, "PO Status": "3PRA - Ready for Approval"},
+                 {"Invoice ID": "5", "Contract End Date": null, "PO Status": "3PPR - Partial Receipt"},
+                 {"Invoice ID": "6", "Contract End Date": null, "PO Status": "3PI - In Progress"},
+                 {"Invoice ID": "7", "Contract End Date": null, "PO Status": "3PCR - Completed Receipt"},
+                 {"Invoice ID": "8", "Contract End Date": null, "PO Status": "3PCO - Closed"}]
+    },
+    {
+      "case": "a paid invoice is shown if it was last changed inside the window and left out if it was last changed before it",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_STATUS": "4IP", "UPDATED_DATE": {"days_ago": 10}},
+                        {"ID": "2", "INVOICE_STATUS": "4IP", "UPDATED_DATE": {"days_ago": 400}}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "Invoice Status": "4IP - Paid"}]
+    },
+    {
+      "case": "a cancelled invoice is shown if it was last changed inside the window and left out if it was last changed before it",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_STATUS": "4IC", "UPDATED_DATE": {"days_ago": 10}},
+                        {"ID": "2", "INVOICE_STATUS": "4IC", "UPDATED_DATE": {"days_ago": 400}}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "Invoice Status": "4IC - Cancelled"}]
+    },
+    {
+      "case": "an invoice that is not paid or cancelled is always shown, however long ago it was changed and even with no change date",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_STATUS": "4II", "UPDATED_DATE": {"days_ago": 3000}},
+                        {"ID": "2", "INVOICE_STATUS": "4IR", "UPDATED_DATE": {"days_ago": 3000}},
+                        {"ID": "3", "INVOICE_STATUS": "4IA", "UPDATED_DATE": {"days_ago": 3000}},
+                        {"ID": "4", "INVOICE_STATUS": "4IRT", "UPDATED_DATE": {"days_ago": 3000}},
+                        {"ID": "5", "INVOICE_STATUS": "4II", "UPDATED_DATE": null}]
+      },
+      "expect_rows": 5,
+      "expect": [{"Invoice ID": "5", "Contract End Date": null, "Last Modified": null}]
+    },
+    {
+      "case": "the window starts at midnight, not at the current time, and is strict: a paid invoice changed at exactly midnight 365 days ago is left out, one changed a second later is shown",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_STATUS": "4IP", "UPDATED_DATE": {"days_ago": 365}},
+                        {"ID": "2", "INVOICE_STATUS": "4IP", "UPDATED_DATE": {"days_ago": 365, "time": "00:00:01"}}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "2", "Contract End Date": null, "Last Modified": "2025-12-01 00:00:01"}]
+    },
+    {
+      "case": "the window length comes from invoiceWindowDays: with 30, a paid invoice changed 40 days ago is left out and one changed 20 days ago is shown",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_STATUS": "4IP", "UPDATED_DATE": {"days_ago": 40}},
+                        {"ID": "2", "INVOICE_STATUS": "4IP", "UPDATED_DATE": {"days_ago": 20}}]
+      },
+      "params": {"invoiceWindowDays": "30"},
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "2", "Contract End Date": null}]
+    },
+    {
+      "case": "a paid or cancelled invoice with no change date is left out",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_STATUS": "4IP", "UPDATED_DATE": null},
+                        {"ID": "2", "INVOICE_STATUS": "4IC", "UPDATED_DATE": null}]
+      },
+      "expect_rows": 0
+    },
+    {
+      "case": "surprising: an invoice with no status at all is treated like a paid one, shown only if it was changed inside the window, and its status stays blank",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_STATUS": null, "UPDATED_DATE": {"days_ago": 10}},
+                        {"ID": "2", "INVOICE_STATUS": null, "UPDATED_DATE": {"days_ago": 400}},
+                        {"ID": "3", "INVOICE_STATUS": null, "UPDATED_DATE": null}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "Invoice Status": null}]
+    },
+    {
+      "case": "an invoice status code that is not one of the six known ones counts as open: always shown, with the bare code",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_STATUS": "4IX", "UPDATED_DATE": {"days_ago": 3000}}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "Invoice Status": "4IX"}]
+    },
+    {
+      "case": "a purchase order status code that is not one of the eight known ones (such as 3PCA) is shown as the bare code",
+      "given": {
+        "PO_HEADER": [{"PO_NBR": "P100", "CURRENT_HDR_STATUS": "3PCA"}],
+        "INVOICE_HDR": [{"ID": "1"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "PO Status": "3PCA"}]
+    },
+    {
+      "case": "an invoice on a purchase order of another agency, or of no agency, is left out",
+      "given": {
+        "PO_HEADER": [{"PO_NBR": "P100"}, {"PO_NBR": "P200", "DEPT_NBR_PREFIX_REF": "DPW"}, {"PO_NBR": "P300", "DEPT_NBR_PREFIX_REF": null}],
+        "INVOICE_HDR": [{"ID": "1", "PO_NBR": "P100"}, {"ID": "2", "PO_NBR": "P200"}, {"ID": "3", "PO_NBR": "P300"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null}]
+    },
+    {
+      "case": "an invoice is left out when no purchase order has both its PO number and its release number",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1", "PO_NBR": "P100", "RELEASE_NBR": 1},
+                        {"ID": "2", "PO_NBR": "P100", "RELEASE_NBR": 2},
+                        {"ID": "3", "PO_NBR": "P999", "RELEASE_NBR": 1},
+                        {"ID": "4", "PO_NBR": "P100", "RELEASE_NBR": null},
+                        {"ID": "5", "PO_NBR": null, "RELEASE_NBR": 1}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null}]
+    },
+    {
+      "case": "an invoice whose vendor number is missing or not in the vendor list is left out",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1", "VENDOR_NBR": "V1"}, {"ID": "2", "VENDOR_NBR": "V404"}, {"ID": "3", "VENDOR_NBR": null}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null}]
+    },
+    {
+      "case": "the vendor shown is the invoice's vendor, even when the purchase order names a different one",
+      "given": {
+        "VENDOR": [{"VENDOR_NBR": "V1", "NAME": "Acme Supply"}, {"VENDOR_NBR": "V2", "NAME": "Bolt Brothers"}],
+        "PO_HEADER": [{"PO_NBR": "P100", "VEND_ID": "V1"}],
+        "INVOICE_HDR": [{"ID": "1", "VENDOR_NBR": "V2"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "Vendor ID": "V2", "Vendor Name": "Bolt Brothers"}]
+    },
+    {
+      "case": "a vendor with no name still shows the invoice, with a blank vendor name",
+      "given": {
+        "VENDOR": [{"VENDOR_NBR": "V1", "NAME": null}],
+        "INVOICE_HDR": [{"ID": "1"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "Vendor Name": null}]
+    },
+    {
+      "case": "surprising: the contract is matched on PO number only, so a contract row with a different release number still makes the invoice a Release",
+      "given": {
+        "PO_HEADER": [{"PO_NBR": "P100", "RELEASE_NBR": 3}],
+        "INVOICE_HDR": [{"ID": "1", "RELEASE_NBR": 3}],
+        "BLANKET_CONTROL": [{"PO_NBR": "P100", "RELEASE_NBR": 0}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": "2026-12-31 00:00:00", "Release Number": 3, "PO Type": "Release",
+                  "Contract Dollar Limit": 50000}]
+    },
+    {
+      "case": "surprising: when the PO number has two DGS contract rows the invoice appears twice, once with each contract's figures",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1"}],
+        "BLANKET_CONTROL": [{"PO_NBR": "P100", "RELEASE_NBR": 0, "BLANKET_END_DATE": {"days_ago": -30}, "BLANKET_DOLLAR_LIMIT": 50000, "BLANKET_DOLLAR_TODATE": 12000},
+                            {"PO_NBR": "P100", "RELEASE_NBR": 1, "BLANKET_END_DATE": {"days_ago": -60}, "BLANKET_DOLLAR_LIMIT": 7000, "BLANKET_DOLLAR_TODATE": 300}]
+      },
+      "expect_rows": 2,
+      "expect": [{"Invoice ID": "1", "Contract End Date": "2026-12-31 00:00:00", "PO Type": "Release", "Contract Dollar Limit": 50000, "Contract Amount Spent": 12000},
+                 {"Invoice ID": "1", "Contract End Date": "2027-01-30 00:00:00", "PO Type": "Release", "Contract Dollar Limit": 7000, "Contract Amount Spent": 300}]
+    },
+    {
+      "case": "a contract row that belongs to another agency is ignored: the invoice is Open Market with blank contract columns, and is not repeated",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1"}],
+        "BLANKET_CONTROL": [{"PO_NBR": "P100", "DEPT_NBR_PRFX": "AGY"}, {"PO_NBR": "P100", "DEPT_NBR_PRFX": "DPW"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "PO Type": "Open Market", "Contract Dollar Limit": null, "Contract Amount Spent": null}]
+    },
+    {
+      "case": "a contract for a different PO number is ignored",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1"}],
+        "BLANKET_CONTROL": [{"PO_NBR": "P777"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "PO Type": "Open Market"}]
+    },
+    {
+      "case": "surprising: a DGS contract with no end date reads Open Market even though its dollar limit and amount spent are shown",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1"}],
+        "BLANKET_CONTROL": [{"PO_NBR": "P100", "BLANKET_END_DATE": null}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "PO Type": "Open Market", "Contract Dollar Limit": 50000, "Contract Amount Spent": 12000}]
+    },
+    {
+      "case": "a contract that has already ended still makes the invoice a Release",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1"}],
+        "BLANKET_CONTROL": [{"PO_NBR": "P100", "BLANKET_END_DATE": {"days_ago": 400}}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": "2025-10-27 00:00:00", "PO Type": "Release"}]
+    },
+    {
+      "case": "surprising: status codes are swapped for their descriptions in every text column, so a vendor named 4IP shows as '4IP - Paid' and an invoice number 3PS shows as '3PS - Sent'",
+      "given": {
+        "VENDOR": [{"VENDOR_NBR": "V1", "NAME": "4IP"}],
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_NBR": "3PS"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "Vendor Name": "4IP - Paid", "Invoice Number": "3PS - Sent"}]
+    },
+    {
+      "case": "surprising: the swap also reaches the invoice id, PO number and vendor id columns when one of them is exactly a status code",
+      "given": {
+        "VENDOR": [{"VENDOR_NBR": "4IC", "NAME": "Acme Supply"}],
+        "PO_HEADER": [{"PO_NBR": "3PCO"}],
+        "INVOICE_HDR": [{"ID": "4IA", "PO_NBR": "3PCO", "VENDOR_NBR": "4IC"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "4IA - Approved for Payment", "Contract End Date": null, "PO Number": "3PCO - Closed", "Vendor ID": "4IC - Cancelled"}]
+    },
+    {
+      "case": "surprising: invoice codes and purchase order codes are swapped in both status columns, so a purchase order with status 4IP shows '4IP - Paid' and an invoice with status 3PS shows '3PS - Sent'",
+      "given": {
+        "PO_HEADER": [{"PO_NBR": "P100", "CURRENT_HDR_STATUS": "4IP"}],
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_STATUS": "3PS"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "Invoice Status": "3PS - Sent", "PO Status": "4IP - Paid"}]
+    },
+    {
+      "case": "a code is swapped only when the whole cell is exactly the code: text that merely contains a code, or the code in small letters, is left as it is",
+      "given": {
+        "VENDOR": [{"VENDOR_NBR": "V1", "NAME": "4IP Holdings"}],
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_STATUS": "4ip", "UPDATED_DATE": {"days_ago": 10}, "INVOICE_NBR": "X-3PS"}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "Invoice Status": "4ip", "Vendor Name": "4IP Holdings", "Invoice Number": "X-3PS"}]
+    },
+    {
+      "case": "amounts are shown as stored, with no rounding",
+      "given": {
+        "PO_HEADER": [{"PO_NBR": "P100", "ACTUAL_COST": 1234.567}],
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_AMT": 99.125}]
+      },
+      "expect_rows": 1,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "Amount": 99.125, "PO Cost": 1234.567}]
+    },
+    {
+      "case": "two invoices on the same purchase order each get their own row",
+      "given": {
+        "INVOICE_HDR": [{"ID": "1", "INVOICE_NBR": "INV-1", "INVOICE_AMT": 100}, {"ID": "2", "INVOICE_NBR": "INV-2", "INVOICE_AMT": 250}]
+      },
+      "expect_rows": 2,
+      "expect": [{"Invoice ID": "1", "Contract End Date": null, "Invoice Number": "INV-1", "Amount": 100},
+                 {"Invoice ID": "2", "Contract End Date": null, "Invoice Number": "INV-2", "Amount": 250}]
+    },
+    {
+      "case": "with no invoices the result is empty (the legacy program stops with an error here instead)",
+      "given": {
+        "INVOICE_HDR": []
+      },
+      "expect_rows": 0
+    }
+  ]
+}
