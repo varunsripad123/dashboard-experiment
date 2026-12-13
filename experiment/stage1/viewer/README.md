@@ -13,11 +13,13 @@ Shows a stage-1 dashboard in Deephaven (open source, deephaven.io). The viewer a
 | `app.d/dashboards.app` | Tells Deephaven to run `adapter.py` at start-up |
 | `verify.py` | Compares what Deephaven shows with the query run directly on the database |
 
-Which version is shown is set by one line in `../dashboards/loan-aging/CURRENT` (now `v1.3`).
+Which version is shown is set by one line in each dashboard's `CURRENT` file
+(loan-aging `v1.3`, portfolio-at-risk `v1.1`).
 
 ## What you get
 
-Three items appear under **Panels** in Deephaven:
+For the loan-aging dashboard, three items appear under **Panels** in Deephaven
+(portfolio-at-risk gets `portfolio_at_risk_view` and `portfolio_at_risk` the same way):
 
 - `loan_aging_view`: title, version and owner, the three inputs with a Run button, a warning when data breaks
   the data contract, and the report table.
@@ -29,17 +31,19 @@ column list and the contract.
 
 ## Result
 
-`verify.py`, version 1.3, data set 1:
+`verify.py`, data set 1, every saved case for each dashboard:
 
-| Case | Cells equal to the direct query |
-|---|---|
-| Head office, all currencies | 240 of 240 |
-| Branch North, all currencies | 240 of 240 |
-| Head office, US Dollar only | 80 of 80 |
-| Head office, seen by a Branch North user | 240 of 240 |
+| Dashboard | Cases equal to the direct query | Cells |
+|---|---|---|
+| loan-aging v1.3 | 4 of 4 | 800 |
+| portfolio-at-risk v1.1 | 48 of 48 | 1,040 |
+
+One more portfolio-at-risk case asks for calculation type 9, which is outside the spec's allowed list.
+The viewer refuses it, as intended.
 
 Checked by hand in the browser: the panel opens, the warning shows the unconfigured GBP loan, and changing
-`currencyId` to `USD` and pressing Run reloads the table with US Dollar rows only.
+`currencyId` to `USD` and pressing Run reloads the table with US Dollar rows only. The portfolio-at-risk panel
+opens with eight inputs, the calculation type as a drop-down.
 
 ## What did not go cleanly
 
@@ -62,13 +66,13 @@ Checked by hand in the browser: the panel opens, the warning shows the unconfigu
 
 ## Run it
 
-Needs Docker and the test database (`../../setup/start_db.sh`). Run from the `stage1` folder.
+Needs Docker and the test databases (see "Run it" in [../README.md](../README.md)). Run from the `stage1` folder.
 
 ```bash
 ./viewer/start_viewer.sh
 python3 viewer/verify.py
 ```
 
-Then open http://localhost:10000/ide/?psk=exp and choose **Panels**, then `loan_aging_view`.
+Then open http://localhost:10000/ide/?psk=exp and choose **Panels**, then `loan_aging_view` or `portfolio_at_risk_view`.
 
 To show the second data set: `DB=fineract_exp2 ./viewer/start_viewer.sh`

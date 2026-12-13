@@ -1,0 +1,21 @@
+{
+  "original": "../../../original/aging_summary.sql",
+  "cases": [
+    {"db": "fineract_exp", "params": {"officeId": "1", "currencyId": "-1", "currentUserHierarchy": "."}},
+    {"db": "fineract_exp", "params": {"officeId": "2", "currencyId": "-1", "currentUserHierarchy": "."}},
+    {"db": "fineract_exp", "params": {"officeId": "1", "currencyId": "USD", "currentUserHierarchy": "."}},
+    {"db": "fineract_exp", "params": {"officeId": "1", "currencyId": "-1", "currentUserHierarchy": ".2."}},
+    {"db": "fineract_exp2", "params": {"officeId": "1", "currencyId": "-1", "currentUserHierarchy": "."}},
+    {"db": "fineract_exp2", "params": {"officeId": "1", "currencyId": "USD", "currentUserHierarchy": "."}},
+    {"db": "fineract_exp2", "params": {"officeId": "1", "currencyId": "EUR", "currentUserHierarchy": "."}},
+    {"db": "fineract_exp2", "params": {"officeId": "1", "currencyId": "KES", "currentUserHierarchy": "."}},
+    {"db": "fineract_exp2", "params": {"officeId": "1", "currencyId": "GBP", "currentUserHierarchy": "."}},
+    {"db": "fineract_exp2", "params": {"officeId": "1", "currencyId": "JPY", "currentUserHierarchy": "."}},
+    {"db": "fineract_exp2", "params": {"officeId": "2", "currencyId": "-1", "currentUserHierarchy": "."}},
+    {"db": "fineract_exp2", "params": {"officeId": "3", "currencyId": "-1", "currentUserHierarchy": "."}},
+    {"db": "fineract_exp2", "params": {"officeId": "5", "currencyId": "-1", "currentUserHierarchy": "."}},
+    {"db": "fineract_exp2", "params": {"officeId": "25", "currencyId": "-1", "currentUserHierarchy": "."}},
+    {"db": "fineract_exp2", "params": {"officeId": "1", "currencyId": "-1", "currentUserHierarchy": ".2."}},
+    {"db": "fineract_exp2", "params": {"officeId": "2", "currencyId": "-1", "currentUserHierarchy": ".2.4."}}
+  ]
+}

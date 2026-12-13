@@ -1,0 +1,94 @@
+{
+  "base": {
+    "m_office": [{"id": 1, "name": "Head Office", "hierarchy": "."}],
+    "m_client": [{"id": 1, "office_id": 1}],
+    "m_currency": [{"code": "USD", "display_symbol": "$"}, {"code": "EUR", "display_symbol": null}]
+  },
+  "row_defaults": {
+    "m_loan": {"client_id": 1, "currency_code": "USD", "loan_status_id": 300}
+  },
+  "tests": [
+    {
+      "case": "type 1 is principal overdue as a percentage of principal outstanding",
+      "given": {
+        "m_loan": [{"id": 1, "principal_outstanding_derived": 1000}, {"id": 2, "principal_outstanding_derived": 3000}],
+        "m_loan_arrears_aging": [{"loan_id": 1, "principal_overdue_derived": 100}, {"loan_id": 2, "principal_overdue_derived": 300}]
+      },
+      "params": {"parType": "1"},
+      "expect": [{"Currency": "$", "Principal Outstanding": 4000, "Principal Overdue": 400, "Portfolio at Risk %": "10.00"}]
+    },
+    {
+      "case": "type 2 adds interest to both sides",
+      "given": {
+        "m_loan": [{"id": 1, "principal_outstanding_derived": 1000, "interest_outstanding_derived": 200}],
+        "m_loan_arrears_aging": [{"loan_id": 1, "principal_overdue_derived": 100, "interest_overdue_derived": 60}]
+      },
+      "params": {"parType": "2"},
+      "expect": [{"Currency": "$", "Portfolio at Risk %": "13.33"}]
+    },
+    {
+      "case": "type 3 adds fees to both sides",
+      "given": {
+        "m_loan": [{"id": 1, "principal_outstanding_derived": 1000, "interest_outstanding_derived": 200, "fee_charges_outstanding_derived": 100}],
+        "m_loan_arrears_aging": [{"loan_id": 1, "principal_overdue_derived": 100, "interest_overdue_derived": 60, "fee_charges_overdue_derived": 15}]
+      },
+      "params": {"parType": "3"},
+      "expect": [{"Currency": "$", "Portfolio at Risk %": "13.46"}]
+    },
+    {
+      "case": "type 4 adds penalties overdue to both sides, as the old report does (195 / 1320, not 195 / 1600)",
+      "given": {
+        "m_loan": [{"id": 1, "principal_outstanding_derived": 1000, "interest_outstanding_derived": 200, "fee_charges_outstanding_derived": 100,
+                    "penalty_charges_outstanding_derived": 300}],
+        "m_loan_arrears_aging": [{"loan_id": 1, "principal_overdue_derived": 100, "interest_overdue_derived": 60, "fee_charges_overdue_derived": 15,
+                                  "penalty_charges_overdue_derived": 20}]
+      },
+      "params": {"parType": "4"},
+      "expect": [{"Currency": "$", "Penalties Outstanding": 300, "Penalties Overdue": 20, "Portfolio at Risk %": "14.77"}]
+    },
+    {
+      "case": "nothing outstanding gives a blank percentage, not an error",
+      "given": {
+        "m_loan": [{"id": 1, "principal_outstanding_derived": 0}],
+        "m_loan_arrears_aging": [{"loan_id": 1, "principal_overdue_derived": 0}]
+      },
+      "expect": [{"Currency": "$", "Principal Outstanding": 0, "Portfolio at Risk %": null}]
+    },
+    {
+      "case": "closed loans are left out; a loan with no overdue record still counts as outstanding",
+      "given": {
+        "m_loan": [{"id": 1, "principal_outstanding_derived": 1000}, {"id": 2, "principal_outstanding_derived": 1000},
+                   {"id": 3, "principal_outstanding_derived": 9000, "loan_status_id": 600}],
+        "m_loan_arrears_aging": [{"loan_id": 1, "principal_overdue_derived": 500}, {"loan_id": 3, "principal_overdue_derived": 9000}]
+      },
+      "expect": [{"Currency": "$", "Principal Outstanding": 2000, "Principal Overdue": 500, "Portfolio at Risk %": "25.00"}]
+    },
+    {
+      "case": "a currency with no symbol, or not in the currency list, is shown by its code",
+      "given": {
+        "m_loan": [{"id": 1, "currency_code": "EUR", "principal_outstanding_derived": 1000}, {"id": 2, "currency_code": "GBP", "principal_outstanding_derived": 500}],
+        "m_loan_arrears_aging": [{"loan_id": 1, "principal_overdue_derived": 100}, {"loan_id": 2, "principal_overdue_derived": 50}]
+      },
+      "expect_rows": 2,
+      "expect": [{"Currency": "EUR", "Portfolio at Risk %": "10.00"}, {"Currency": "GBP", "Portfolio at Risk %": "10.00"}]
+    },
+    {
+      "case": "asking for loan officer -10 gives only the loans with no officer",
+      "given": {
+        "m_loan": [{"id": 1, "principal_outstanding_derived": 1000, "loan_officer_id": 7}, {"id": 2, "principal_outstanding_derived": 400}],
+        "m_loan_arrears_aging": [{"loan_id": 1, "principal_overdue_derived": 100}, {"loan_id": 2, "principal_overdue_derived": 200}]
+      },
+      "params": {"loanOfficerId": "-10"},
+      "expect": [{"Currency": "$", "Principal Outstanding": 400, "Portfolio at Risk %": "50.00"}]
+    },
+    {
+      "case": "a PAR type other than 1 to 4 says so in the percentage column",
+      "given": {
+        "m_loan": [{"id": 1, "principal_outstanding_derived": 1000}],
+        "m_loan_arrears_aging": [{"loan_id": 1, "principal_overdue_derived": 100}]
+      },
+      "params": {"parType": "9"},
+      "expect": [{"Currency": "$", "Portfolio at Risk %": "invalid PAR Type"}]
+    }
+  ]
+}

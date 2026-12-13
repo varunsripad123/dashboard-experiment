@@ -31,7 +31,7 @@ def _load(folder, **params):
     values = {**spec["delivery"].get("defaults", {}), **{k: str(v) for k, v in params.items()}}
     for p in spec["parameters"]:
         v = values.get(p["name"])
-        if v is None or not re.fullmatch(r"[A-Za-z0-9.\-]+", v):
+        if v is None or not re.fullmatch(r"[A-Za-z0-9.\-]+", v) or ("allowed" in p and v not in p["allowed"]):
             raise ValueError(f"{spec['dashboard_id']}: input {p['name']} is missing or not allowed: {v!r}")
         sql = sql.replace("${" + p["name"] + "}", v)
     want = [c["header"] for c in spec["layout"]["columns"]]
@@ -39,7 +39,7 @@ def _load(folder, **params):
     if got != want:
         raise ValueError(f"{spec['dashboard_id']}: query returned {got}, spec layout says {want}")
     quality = None
-    flagged = [c for c in spec["data_contracts"] if c["on_unknown_value"] != "exclude_silently"]
+    flagged = [c for c in spec["data_contracts"] if c["on_unknown_value"].endswith("_flag")]
     if flagged:
         parts = []
         for c in flagged:
@@ -73,11 +73,13 @@ def dashboard_view(folder):
             return None, [], str(e)
 
     report, unknown, error = ui.use_memo(load, [applied])
-    inputs = [ui.text_field(label=p["name"], description=p["meaning"], name=p["name"],
+    inputs = [ui.picker(*p["allowed"], label=p["name"], description=p["meaning"], name=p["name"],
+                        default_selected_key=defaults[p["name"]]) if "allowed" in p else
+              ui.text_field(label=p["name"], description=p["meaning"], name=p["name"],
                             default_value=defaults[p["name"]]) for p in spec["parameters"]]
     parts = [ui.heading(f"{spec['title']}  (version {spec['version']}, owner {spec['owner']})", level=3),
              ui.form(ui.flex(*inputs, ui.button("Run", variant="accent", type="submit"),
-                             direction="row", gap="size-200", align_items="start"),
+                             direction="row", gap="size-200", align_items="start", wrap=True),
                      on_submit=lambda data: set_applied({p["name"]: str(data[p["name"]]) for p in spec["parameters"]}))]
     if error:
         parts.append(ui.inline_alert(ui.heading("Could not run"), ui.content(error), variant="negative"))

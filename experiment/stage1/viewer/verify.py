@@ -1,36 +1,49 @@
 #!/usr/bin/env python3
 """Checks that what Deephaven shows equals what the query returns when run directly on the database.
+Checks every dashboard, on every saved case for the database Deephaven was started on.
 Usage (Deephaven running, from the stage1 folder): python3 viewer/verify.py"""
-import json, os, subprocess, sys
+import os, sys
+os.environ.setdefault("GRPC_VERBOSITY", "NONE")   # quiet a harmless warning when running the database client
 from pydeephaven import Session
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BASE = os.path.join(HERE, "..", "dashboards", "loan-aging")
-version = open(os.path.join(BASE, "CURRENT")).read().strip()
-folder = os.path.join(BASE, version)
-spec = json.load(open(os.path.join(folder, "spec.json")))
-CASES = [("1", "-1", "."), ("2", "-1", "."), ("1", "USD", "."), ("1", "-1", ".2.")]
+sys.path.insert(0, os.path.join(HERE, ".."))
+import dash
 
+DB = os.environ.get("DB", "fineract_exp")   # the database Deephaven was started on
 s = Session(host="localhost", port=10000, auth_type="io.deephaven.authentication.psk.PskAuthenticationHandler", auth_token="exp")
-ok = 0
-for i, (office, cur, hier) in enumerate(CASES):
-    direct = subprocess.run([os.path.join(HERE, "..", "..", "setup", "run_sql.sh"), os.path.join(folder, spec["query"]), office, cur, hier],
-                            capture_output=True, text=True, check=True).stdout.strip("\n").split("\n")
-    direct = [l.split("\t") for l in direct[1:]]
-    s.run_script(f"_verify_{i}, _ = open_dashboard('/stage1/dashboards/loan-aging/{version}', "
-                 f"officeId='{office}', currencyId='{cur}', currentUserHierarchy='{hier}')")
-    shown = s.open_table(f"_verify_{i}").to_arrow().to_pylist()
-    shown = [list(r.values()) for r in shown]
-    cells = bad = 0
-    same_shape = len(shown) == len(direct)
-    for a, b in zip(direct, shown):
-        for x, y in zip(a, b):
-            cells += 1
-            if not (x == y or (not isinstance(y, str) and abs(float(x) - float(y)) < 0.005)): bad += 1
-    good = same_shape and bad == 0
-    ok += good
-    print(f"office={office} currency={cur} user={hier}: {len(shown)} rows, {cells - bad} of {cells} cells equal" + ("" if good else "  MISMATCH"))
-    s.run_script(f"del _verify_{i}, _")
+failed = 0
+for name in sorted(os.listdir(os.path.join(HERE, "..", "dashboards"))):
+    base = os.path.join(HERE, "..", "dashboards", name)
+    version = open(os.path.join(base, "CURRENT")).read().strip()
+    folder = os.path.join(base, version)
+    spec, qfile, _ = dash.load(folder)
+    cs = [c for c in dash.cases(folder)[1] if c["db"] == DB]
+    ok = cells = refused = 0
+    allowed = {p["name"]: p["allowed"] for p in spec["parameters"] if "allowed" in p}
+    for i, c in enumerate(cs):
+        if any(c["params"][k] not in v for k, v in allowed.items()):
+            try:   # an input outside the spec's allowed list must be refused by the viewer
+                s.run_script(f"open_dashboard('/stage1/dashboards/{name}/{version}', " + ", ".join(f"{k}='{v}'" for k, v in c["params"].items()) + ")")
+                print(f"  NOT REFUSED {name} {c['params']}"); failed += 1
+            except Exception:
+                refused += 1
+            continue
+        direct = dash.run(qfile, c["params"], DB)[1]
+        args = ", ".join(f"{k}='{v}'" for k, v in c["params"].items())
+        s.run_script(f"_verify, _ = open_dashboard('/stage1/dashboards/{name}/{version}', {args})")
+        shown = [list(r.values()) for r in s.open_table("_verify").to_arrow().to_pylist()]
+        good = len(shown) == len(direct)
+        for a, b in zip(direct, shown):
+            for x, y in zip(a, b):
+                cells += 1
+                same = (y is None and x == "NULL") or x == y or (y is not None and not isinstance(y, str) and abs(float(x) - float(y)) < 0.005)
+                good = good and same
+        ok += good
+        if not good: print(f"  MISMATCH {name} {c['params']}")
+    s.run_script("del _verify, _")
+    failed += ok != len(cs) - refused
+    print(f"{name} {version}: {ok} of {len(cs) - refused} cases shown in Deephaven equal the direct query ({cells} cells)"
+          + (f"; {refused} case(s) with an input outside the allowed list refused" if refused else ""))
 s.close()
-print(f"{spec['dashboard_id']} {version}: {ok} of {len(CASES)} cases shown in Deephaven equal the direct query")
-sys.exit(0 if ok == len(CASES) else 1)
+sys.exit(1 if failed else 0)

@@ -11,8 +11,12 @@ per dashboard:
 
 Nothing generates SQL. `dash.py` only checks: it never writes a query.
 
-Each version is a folder here (`dashboards/loan-aging/v1.0` … `v1.3`) so they can be run side by side.
-In a real repository a version would be a commit, not a folder.
+Two dashboards so far: `dashboards/loan-aging` (sections below) and `dashboards/portfolio-at-risk`
+([second dashboard](#second-dashboard-portfolio-at-risk)).
+
+Each version is a folder (`v1.0`, `v1.1`, …) so they can be run side by side. In a real repository a version
+would be a commit, not a folder. Each dashboard also has `cases.json`, the saved input sets used to compare it
+with the original report and with its previous version, and `CURRENT`, the version the viewer shows.
 
 ## What `dash.py check` does
 
@@ -52,6 +56,45 @@ Line counts leave out the version number. Each change also added or edited one t
 | Overlap typed into the buckets (91 changed to 85) | test "every active loan lands in exactly one bucket" |
 | Spec says flag unknown currencies, query still drops them | test for the unconfigured currency |
 
+## Second dashboard: Portfolio at Risk
+
+A different kind of report: one row per currency, eight totals and a percentage, eight inputs
+(five optional filters and a choice of four ways to calculate the percentage).
+
+| Check | Result |
+|---|---|
+| Version 1.0 against the original, 98 saved cases over both data sets | 98 of 98 identical text |
+| Tests | 9 of 9 pass |
+| Shown in Deephaven against the direct query (version 1.1, data set 1) | 48 of 48 cases |
+
+**A change to existing logic.** The original's fourth calculation divides by penalties *overdue* where the
+other three divide by the amount *outstanding*. Version 1.0 copies that, with a test that states it. Version 1.1 corrects it:
+
+| | |
+|---|---|
+| `query.sql` | 2 lines removed, 1 added |
+| `spec.json` | no change |
+| `tests.json` | 2 lines changed (the expected percentage goes from 14.77 to 12.19) |
+| Cells shared with version 1.0, 98 cases | 3,160: 3,092 identical, 68 changed |
+| The 68 changed cells | all in "Portfolio at Risk %", all with calculation type 4 |
+| The old test run against the corrected query | fails (expected 14.77, got 12.19) |
+
+So the comparison with the previous version shows exactly where a logic change lands, and the old test has to be
+changed on purpose for the change to pass.
+
+**What the second dashboard needed that the first did not.** The three-file shape and the spec format held.
+The shared tooling did not, and was changed:
+
+- `dash.py` assumed three inputs and the first report's test layout. It now takes any inputs, reads the saved
+  cases from `cases.json`, and accepts tests written as rows per table.
+- The spec format gained two things: an `allowed` list on an input (here the calculation type, 1 to 4), and
+  `show_silently` as a fourth way to treat a value outside the data contract.
+- The viewer adapter gained a drop-down for an input with an `allowed` list. It refuses any other value,
+  where the old report prints "invalid PAR Type".
+- The query leaves out four tables the original joins but never uses.
+
+The first dashboard still passes everything after these changes (16 of 16 cases, all tests).
+
 ## Compared with the JSON-first test
 
 | | JSON-first (`../json-first`) | Stage 1 |
@@ -75,7 +118,9 @@ Line counts leave out the version number. Each change also added or edited one t
 
 ## Limits
 
-- One report. `query.sql` was written fresh as named steps and checked against the original; it is not the legacy SQL.
+- Two reports, both from the same system and both tables of totals. Each `query.sql` was written fresh as named
+  steps and checked against the original; it is not the legacy SQL.
+- The first dashboard's tests still use their own shorthand; they have not been moved to the general layout.
 - The tests were written for this experiment. In practice the owner supplies them.
 - The viewer is a first pass in Deephaven: see [viewer/README.md](viewer/README.md).
 - Small synthetic data sets.
@@ -83,17 +128,27 @@ Line counts leave out the version number. Each change also added or edited one t
 
 ## Run it
 
-Needs the test database (`../setup/start_db.sh`). Run from this folder.
+Needs Docker. From the `experiment` folder, set up the databases once:
+
+```bash
+./setup/start_db.sh
+docker exec -i fineract-exp mariadb -uroot -pexp < setup/data2.sql
+./setup/add_par.sh
+```
+
+Then from this folder:
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate && python3 -m pip install -r ../requirements.txt
 python3 dash.py check dashboards/loan-aging/v1.0
-python3 ../setup/compare.py dashboards/loan-aging/v1.0/query.sql
-python3 ../setup/compare2.py dashboards/loan-aging/v1.0/query.sql
+python3 dash.py parity dashboards/loan-aging/v1.0
 python3 dash.py churn dashboards/loan-aging/v1.0 dashboards/loan-aging/v1.1
 python3 dash.py regress dashboards/loan-aging/v1.0 dashboards/loan-aging/v1.1
 python3 dash.py quality dashboards/loan-aging/v1.3
 python3 dash.py describe dashboards/loan-aging/v1.3
+python3 dash.py check dashboards/portfolio-at-risk/v1.0
+python3 dash.py parity dashboards/portfolio-at-risk/v1.0
+python3 dash.py regress dashboards/portfolio-at-risk/v1.0 dashboards/portfolio-at-risk/v1.1
 ```
 
-To see it in Deephaven: [viewer/README.md](viewer/README.md).
+To see them in Deephaven: [viewer/README.md](viewer/README.md).

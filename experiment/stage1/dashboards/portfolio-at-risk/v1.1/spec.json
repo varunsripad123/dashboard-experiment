@@ -1,0 +1,51 @@
+{
+  "dashboard_id": "portfolio-at-risk",
+  "title": "Portfolio at Risk",
+  "version": "1.1",
+  "owner": "loan-portfolio-team",
+  "query": "query.sql",
+  "tests": "tests.json",
+
+  "sources": ["m_office", "m_client", "m_loan", "m_loan_arrears_aging", "m_currency"],
+
+  "parameters": [
+    {"name": "officeId", "meaning": "the chosen office"},
+    {"name": "currentUserHierarchy", "meaning": "the office path of the user running the report"},
+    {"name": "parType", "meaning": "1 principal; 2 adds interest; 3 adds fees; 4 adds penalties", "allowed": ["1", "2", "3", "4"]},
+    {"name": "currencyId", "meaning": "one currency code, or -1 for all"},
+    {"name": "loanProductId", "meaning": "one loan product, or -1 for all"},
+    {"name": "loanOfficerId", "meaning": "one loan officer, -10 for loans with no officer, or -1 for all"},
+    {"name": "fundId", "meaning": "one fund, -10 for loans with no fund, or -1 for all"},
+    {"name": "loanPurposeId", "meaning": "one loan purpose, -10 for loans with no purpose, or -1 for all"}
+  ],
+
+  "layout": {
+    "columns": [
+      {"header": "Currency", "type": "text", "meaning": "currency symbol, or the code when there is no symbol"},
+      {"header": "Principal Outstanding", "type": "amount", "meaning": "principal still owed"},
+      {"header": "Principal Overdue", "type": "amount", "meaning": "principal past due"},
+      {"header": "Interest Outstanding", "type": "amount", "meaning": "interest still owed"},
+      {"header": "Interest Overdue", "type": "amount", "meaning": "interest past due"},
+      {"header": "Fees Outstanding", "type": "amount", "meaning": "fees still owed"},
+      {"header": "Fees Overdue", "type": "amount", "meaning": "fees past due"},
+      {"header": "Penalties Outstanding", "type": "amount", "meaning": "penalties still owed"},
+      {"header": "Penalties Overdue", "type": "amount", "meaning": "penalties past due"},
+      {"header": "Portfolio at Risk %", "type": "text", "meaning": "overdue as a percentage of outstanding, for the chosen PAR type"}
+    ],
+    "row_key": ["Currency"]
+  },
+
+  "data_contracts": [
+    {
+      "field": "m_loan.currency_code",
+      "allowed_values": {"table": "m_currency", "column": "code"},
+      "on_unknown_value": "show_silently"
+    }
+  ],
+
+  "delivery": {
+    "viewer": "deephaven",
+    "defaults": {"officeId": "1", "currentUserHierarchy": ".", "parType": "1", "currencyId": "-1", "loanProductId": "-1",
+                 "loanOfficerId": "-1", "fundId": "-1", "loanPurposeId": "-1"}
+  }
+}

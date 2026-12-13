@@ -3,6 +3,7 @@
 the query is written and reviewed by people. Needs the test database (../setup/start_db.sh).
 
   python3 dash.py check    dashboards/loan-aging/v1.0        spec vs schema, query vs spec, then the tests
+  python3 dash.py parity   dashboards/loan-aging/v1.0        compare with the original report on the saved cases
   python3 dash.py regress  dashboards/loan-aging/v1.0 dashboards/loan-aging/v1.1
   python3 dash.py churn    dashboards/loan-aging/v1.0 dashboards/loan-aging/v1.1
   python3 dash.py quality  dashboards/loan-aging/v1.3        values that break a data contract
@@ -13,10 +14,8 @@ import jsonschema, sqlglot
 from sqlglot import exp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RUN = os.path.join(HERE, "..", "setup", "run_sql.sh")
-CASES = [("fineract_exp", c) for c in [("1", "-1", "."), ("2", "-1", "."), ("1", "USD", "."), ("1", "-1", ".2.")]] + \
-        [("fineract_exp2", c) for c in [("1","-1","."), ("1","USD","."), ("1","EUR","."), ("1","KES","."), ("1","GBP","."),
-         ("1","JPY","."), ("2","-1","."), ("3","-1","."), ("5","-1","."), ("25","-1","."), ("1","-1",".2."), ("2","-1",".2.4.")]]
+SETUP = os.path.join(HERE, "..", "setup")
+FIXED_NOW = "SET timestamp = UNIX_TIMESTAMP('2026-12-01 12:00:00');\n"
 
 
 def load(folder):
@@ -24,8 +23,19 @@ def load(folder):
     return spec, os.path.join(folder, spec["query"]), json.load(open(os.path.join(folder, spec["tests"])))
 
 
-def run(sql_file, case, db):
-    p = subprocess.run([RUN, sql_file, *case], capture_output=True, text=True, env={**os.environ, "DB": db})
+def cases(folder):
+    """The saved input sets for a dashboard: dashboards/<id>/cases.json."""
+    c = json.load(open(os.path.join(folder, "..", "cases.json")))
+    return os.path.join(folder, "..", c["original"]), c["cases"]
+
+
+def run(sql_file, params, db):
+    """Runs a query file with ${name} inputs filled in and 'today' fixed. Returns (header, rows) as text."""
+    sql = open(sql_file).read()
+    for k, v in params.items():
+        sql = sql.replace("${" + k + "}", str(v))
+    p = subprocess.run(["docker", "exec", "-i", "fineract-exp", "mariadb", "-uroot", "-pexp", "--batch", db],
+                       input=FIXED_NOW + sql + ";\n", capture_output=True, text=True)
     if p.returncode != 0:
         sys.exit(f"query failed: {p.stderr.strip()}")
     lines = [l.split("\t") for l in p.stdout.strip("\n").split("\n")] if p.stdout.strip() else []
@@ -43,6 +53,7 @@ def mysql(sql, db=""):
 def static_checks(folder):
     """Spec against the schema, and the query against the spec, without running anything."""
     spec, qfile, tests = load(folder)
+    tests = tests["tests"] if isinstance(tests, dict) else tests
     problems = []
     try:
         jsonschema.validate(spec, json.load(open(os.path.join(HERE, "spec.schema.json"))))
@@ -73,7 +84,7 @@ def static_checks(folder):
         if k not in want: problems.append(f"row_key {k} is not a column")
     for c in spec["data_contracts"]:
         if c["field"].split(".")[0] not in tables: problems.append(f"contract field {c['field']} is not in a table the query reads")
-        if c["on_unknown_value"] != "exclude_silently" and not any("expect_flagged" in t for t in tests):
+        if c["on_unknown_value"].endswith("_flag") and not any("expect_flagged" in t for t in tests):
             problems.append(f"contract on {c['field']} flags unknown values, but no test has expect_flagged")
     return problems
 
@@ -87,49 +98,76 @@ def contract_sql(c):
 
 
 def same(got, want):
+    if want is None: return got == "NULL"
     try: return abs(float(got) - float(want)) < 0.005
     except ValueError: return got == str(want)
 
 
+def sql_value(v):
+    if v is None: return "NULL"
+    if isinstance(v, dict): return f"DATE '2026-12-01' - INTERVAL {int(v['days_ago'])} DAY"
+    return str(v) if isinstance(v, (int, float)) else "'" + str(v).replace("'", "''") + "'"
+
+
+def fixture_sql(t, suite):
+    """INSERT statements for one test. Two shapes: named tables with rows (general), or the loan-aging shorthand."""
+    out = []
+    if "given" in t:
+        tables = {**suite.get("base", {}), **t["given"]}
+        for table, rows in tables.items():
+            for row in rows:
+                row = {**suite.get("row_defaults", {}).get(table, {}), **row}
+                out.append(f"INSERT INTO {table} ({', '.join(row)}) VALUES ({', '.join(sql_value(v) for v in row.values())});")
+        return out
+    out += ["INSERT INTO m_office (id, name, hierarchy) VALUES (1,'Head Office','.');", "INSERT INTO m_client (id, office_id) VALUES (1,1);"]
+    for code, name in t["configured_currencies"].items():
+        out.append(f"INSERT INTO m_organisation_currency VALUES ('{code}','{name}');")
+    for i, loan in enumerate(t["loans"], 1):
+        vals = ", ".join(str(loan.get(a, 0)) for a in ["principal", "interest", "principal_paid", "interest_paid"])
+        out.append("INSERT INTO m_loan (id, client_id, currency_code, loan_status_id, principal_disbursed_derived, interest_charged_derived, "
+                   f"principal_repaid_derived, interest_repaid_derived) VALUES ({i}, 1, '{loan['currency']}', {loan['status']}, {vals});")
+        if "days_overdue" in loan:   # key absent = no overdue record; null = record with a blank date
+            d = loan["days_overdue"]
+            date = "NULL" if d is None else f"DATE '2026-12-01' - INTERVAL {d} DAY"
+            out.append("INSERT INTO m_loan_arrears_aging (loan_id, principal_overdue_derived, interest_overdue_derived, overdue_since_date_derived) "
+                       f"VALUES ({i}, {loan.get('principal_overdue', 0)}, {loan.get('interest_overdue', 0)}, {date});")
+    return out
+
+
 def check(folder):
-    spec, qfile, tests = load(folder)
+    spec, qfile, suite = load(folder)
+    tests = suite["tests"] if isinstance(suite, dict) else suite
+    suite = suite if isinstance(suite, dict) else {}
     problems = static_checks(folder)
     for p in problems: print("FAIL  " + p)
     if problems:
         print("static checks failed; tests not run"); return 1
     print("pass  spec matches the schema; query is one read-only SELECT; parameters, sources and columns match the spec")
-    schema = open(os.path.join(HERE, "..", "setup", "schema.sql")).read().split("USE fineract_exp;")[1]
-    amounts = ["principal", "interest", "principal_paid", "interest_paid"]
+    schema = open(os.path.join(SETUP, "schema.sql")).read().split("USE fineract_exp;")[1] + \
+             open(os.path.join(SETUP, "par_extension.sql")).read().split("-- PAR-DATA")[0]
     types = {c["header"]: c["type"] for c in spec["layout"]["columns"]}
+    key = spec["layout"]["row_key"]
     failed = 0
     for t in tests:
-        sql = ["DROP DATABASE IF EXISTS fineract_accept; CREATE DATABASE fineract_accept; USE fineract_accept;", schema,
-               "INSERT INTO m_office VALUES (1,'Head Office','.');", "INSERT INTO m_client VALUES (1,1);"]
-        for code, name in t["configured_currencies"].items():
-            sql.append(f"INSERT INTO m_organisation_currency VALUES ('{code}','{name}');")
-        for i, loan in enumerate(t["loans"], 1):
-            vals = ", ".join(str(loan.get(a, 0)) for a in amounts)
-            sql.append(f"INSERT INTO m_loan VALUES ({i}, 1, '{loan['currency']}', {loan['status']}, {vals});")
-            if "days_overdue" in loan:   # key absent = no overdue record; null = record with a blank date
-                d = loan["days_overdue"]
-                date = "NULL" if d is None else f"DATE '2026-12-01' - INTERVAL {d} DAY"
-                sql.append(f"INSERT INTO m_loan_arrears_aging VALUES ({i}, {loan.get('principal_overdue', 0)}, "
-                           f"{loan.get('interest_overdue', 0)}, {date});")
-        mysql("\n".join(sql))
-        header, rows = run(qfile, ("1", "-1", "."), "fineract_accept")
+        mysql("\n".join(["DROP DATABASE IF EXISTS fineract_accept; CREATE DATABASE fineract_accept; USE fineract_accept;", schema]
+                        + fixture_sql(t, suite)))
+        header, rows = run(qfile, {**spec["delivery"]["defaults"], **t.get("params", {})}, "fineract_accept")
         bad = []
         for r in rows:
             for h, v in zip(header, r):
+                if v == "NULL": continue
                 if types[h] == "count" and not re.fullmatch(r"\d+", v): bad.append(f"{h} is not a whole number: {v}")
                 if types[h] == "amount" and not re.fullmatch(r"-?\d+\.\d+", v): bad.append(f"{h} is not an amount: {v}")
         if "expect_sections" in t:
             n = len({r[0] for r in rows})
             if n != t["expect_sections"]: bad.append(f"expected {t['expect_sections']} section(s), got {n}")
+        if "expect_rows" in t and len(rows) != t["expect_rows"]:
+            bad.append(f"expected {t['expect_rows']} row(s), got {len(rows)}")
         for col, want in t.get("expect_totals", {}).items():
             got = sum(float(r[header.index(col)]) for r in rows)
             if not same(str(got), want): bad.append(f"total {col}: expected {want}, got {got:g}")
         for want in t["expect"]:
-            keys = {k: v for k, v in want.items() if isinstance(v, str)}
+            keys = {k: want[k] for k in key if k in want}
             match = [r for r in rows if all(r[header.index(k)] == v for k, v in keys.items())]
             if len(match) != 1:
                 bad.append(f"no single row for {keys}"); continue
@@ -144,32 +182,63 @@ def check(folder):
         print(("FAIL  " if bad else "pass  ") + t["case"])
         for b in bad[:8]: print("        " + b)
     mysql("DROP DATABASE IF EXISTS fineract_accept;")
-    print(f"{len(tests) - failed} of {len(tests)} tests pass (version {spec['version']})")
+    print(f"{len(tests) - failed} of {len(tests)} tests pass ({spec['dashboard_id']} version {spec['version']})")
     return failed
+
+
+def parity(folder):
+    """Runs the original report and this version on every saved case and compares the output text."""
+    spec, qfile, _ = load(folder)
+    original, cs = cases(folder)
+    ok = 0
+    for c in cs:
+        a, b = run(original, c["params"], c["db"]), run(qfile, c["params"], c["db"])
+        if a == b: ok += 1
+        else:
+            print(f"  DIFF {c['db']} {c['params']}")
+            for x in [r for r in a[1] if r not in b[1]][:3]: print("     original:", " | ".join(x))
+            for x in [r for r in b[1] if r not in a[1]][:3]: print("     this    :", " | ".join(x))
+            if a[0] != b[0]: print("     headers differ:", a[0], b[0])
+    print(f"{spec['dashboard_id']} v{spec['version']}: {ok} of {len(cs)} cases identical to the original")
+    return ok != len(cs)
 
 
 def regress(old, new):
     (so, qo, _), (sn, qn, _) = load(old), load(new)
-    same_n = diff_n = 0
+    _, cs = cases(new)
+    key = sn["layout"]["row_key"]
+    same_n = 0
     only_old, only_new, cols_old, cols_new, diffs = set(), set(), set(), set(), []
-    for db, case in CASES:
-        (ho, ro), (hn, rn) = run(qo, case, db), run(qn, case, db)
-        ko, kn = {(r[0], r[1]): r for r in ro}, {(r[0], r[1]): r for r in rn}
+    for c in cs:
+        (ho, ro), (hn, rn) = run(qo, c["params"], c["db"]), run(qn, c["params"], c["db"])
+        if not ho or not hn:
+            ko, kn = ({tuple(r[:len(key)]): r for r in rows} for rows in (ro, rn))
+        else:
+            ko = {tuple(r[ho.index(k)] for k in key): r for r in ro}
+            kn = {tuple(r[hn.index(k)] for k in key): r for r in rn}
+            cols_old |= set(ho) - set(hn); cols_new |= set(hn) - set(ho)
         only_old |= {k for k in ko if k not in kn}; only_new |= {k for k in kn if k not in ko}
-        if ho and hn: cols_old |= set(ho) - set(hn); cols_new |= set(hn) - set(ho)
         for k in ko.keys() & kn.keys():
-            for col in [c for c in ho if c in hn]:
+            for col in [x for x in ho if x in hn]:
                 a, b = ko[k][ho.index(col)], kn[k][hn.index(col)]
                 if a == b: same_n += 1
-                else: diff_n += 1; diffs.append((db, case, k, col, a, b))
-    print(f"v{so['version']} -> v{sn['version']}, {len(CASES)} cases")
-    print(f"  cells present in both versions: {same_n + diff_n}, identical: {same_n}, changed: {diff_n}")
-    for d in diffs[:10]: print("    CHANGED", d)
-    print("  rows only in old version:", sorted({f'{k[0]} / {k[1]}' for k in only_old})[:12] or "none", f"({len(only_old)} in all)")
-    print("  rows only in new version:", sorted({f'{k[0]} / {k[1]}' for k in only_new})[:12] or "none", f"({len(only_new)} in all)")
+                else: diffs.append((c, k, col, a, b))
+    print(f"{so['dashboard_id']} v{so['version']} -> v{sn['version']}, {len(cs)} cases")
+    print(f"  cells present in both versions: {same_n + len(diffs)}, identical: {same_n}, changed: {len(diffs)}")
+    if diffs:
+        by_col, by_input = {}, {}
+        for c, k, col, a, b in diffs:
+            by_col[col] = by_col.get(col, 0) + 1
+            for name, v in c["params"].items(): by_input.setdefault(name, {}).setdefault(str(v), 0); by_input[name][str(v)] += 1
+        print("  changed cells by column:", by_col)
+        for name, counts in by_input.items():
+            if len(counts) == 1: print(f"  every changed cell has {name} = {next(iter(counts))}")
+        for c, k, col, a, b in diffs[:4]: print(f"    e.g. {c['db']} {' / '.join(k)} {col}: {a} -> {b}")
+    print("  rows only in old version:", sorted({' / '.join(k) for k in only_old})[:12] or "none", f"({len(only_old)} in all)")
+    print("  rows only in new version:", sorted({' / '.join(k) for k in only_new})[:12] or "none", f"({len(only_new)} in all)")
     print("  columns only in old version:", sorted(cols_old) or "none")
     print("  columns only in new version:", sorted(cols_new) or "none")
-    return diff_n
+    return len(diffs)
 
 
 def churn(old, new):
@@ -182,9 +251,9 @@ def churn(old, new):
 
 def quality(folder):
     spec, _, _ = load(folder)
-    flagged = [c for c in spec["data_contracts"] if c["on_unknown_value"] != "exclude_silently"]
+    flagged = [c for c in spec["data_contracts"] if c["on_unknown_value"].endswith("_flag")]
     if not flagged:
-        print(f"v{spec['version']}: no contract asks for flagging (exclude_silently)"); return
+        print(f"v{spec['version']}: no contract asks for flagging"); return
     for db in ["fineract_exp", "fineract_exp2"]:
         out = mysql("\n".join(contract_sql(c) for c in flagged), db).strip().split("\n")
         print(f"v{spec['version']} on {db}:")
@@ -193,13 +262,14 @@ def quality(folder):
 
 def describe(folder):
     spec, _, tests = load(folder)
+    tests = tests["tests"] if isinstance(tests, dict) else tests
     print(f"{spec['title']} (version {spec['version']}, owner {spec['owner']})\n\nColumns:")
     for c in spec["layout"]["columns"]: print(f"- {c['header']}: {c['meaning']}")
     print("\nInputs:")
     for p in spec["parameters"]: print(f"- {p['name']}: {p['meaning']}")
     print("\nData rules:")
     word = {"exclude_silently": "left out, with no warning", "exclude_and_flag": "left out, and listed in a warning",
-            "show_and_flag": "shown in its own section, and listed in a warning"}
+            "show_and_flag": "shown in its own section, and listed in a warning", "show_silently": "shown as it is, with no warning"}
     for c in spec["data_contracts"]:
         print(f"- {c['field']} must be a value in {c['allowed_values']['table']}.{c['allowed_values']['column']}; anything else is {word[c['on_unknown_value']]}")
     print("\nBehaviour that is tested:")
@@ -209,4 +279,4 @@ def describe(folder):
 
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
-    sys.exit(1 if {"check": check, "regress": regress, "churn": churn, "quality": quality, "describe": describe}[cmd](*args) else 0)
+    sys.exit(1 if {"check": check, "parity": parity, "regress": regress, "churn": churn, "quality": quality, "describe": describe}[cmd](*args) else 0)
