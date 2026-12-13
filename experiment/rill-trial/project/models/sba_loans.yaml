@@ -1,0 +1,51 @@
+# One row per SBA 7(a) loan, read from the two public files in data/.
+type: model
+materialize: true
+
+sql: |
+  SELECT
+    AsOfDate::DATE                         AS as_of_date,
+    LocationID                             AS location_id,
+    ApprovalDate::TIMESTAMP                AS approval_date,
+    ApprovalFY::INTEGER                    AS approval_fy,
+    ProjectState                           AS project_state,
+    BankName                               AS lender,
+    ProcessingMethod                       AS processing_method,
+    BusinessType                           AS business_type,
+    BusinessAge                            AS business_age,
+    left(NaicsCode, 2)                     AS naics_sector,
+    GrossApproval::DOUBLE                  AS gross_approval,
+    SBAGuaranteedApproval::DOUBLE          AS sba_guaranteed,
+    TermInMonths::DOUBLE                   AS term_months,
+    InitialInterestRate::DOUBLE            AS interest_rate,
+    JobsSupported::DOUBLE                  AS jobs_supported,
+    LoanStatus                             AS loan_status_code,
+    -- the five codes in SBA's data dictionary; anything else is shown as it is, marked UNKNOWN
+    CASE LoanStatus
+      WHEN 'P I F'  THEN 'Paid in full'
+      WHEN 'CHGOFF' THEN 'Charged off'
+      WHEN 'EXEMPT' THEN 'Disbursed, status withheld'
+      WHEN 'COMMIT' THEN 'Undisbursed'
+      WHEN 'CANCLD' THEN 'Cancelled'
+      ELSE 'UNKNOWN: ' || coalesce(LoanStatus, '(blank)')
+    END                                    AS loan_status,
+    -- a loan counts as disbursed when it was paid in full, charged off, or is still open
+    LoanStatus IN ('P I F', 'CHGOFF', 'EXEMPT') AS is_disbursed,
+    LoanStatus = 'CHGOFF'                  AS is_charged_off,
+    PaidInFullDate::DATE                   AS paid_in_full_date,
+    ChargeOffDate::DATE                    AS charge_off_date,
+    GrossChargeOffAmount::DOUBLE           AS charge_off_amount
+  FROM read_csv('data/FOIA_7a_*.csv', header = true, all_varchar = true)
+
+# Rill's tests run against the loaded data. Each passes when no row breaks it.
+tests:
+  - name: status_is_a_known_code
+    assert: loan_status_code IN ('P I F', 'CHGOFF', 'EXEMPT', 'COMMIT', 'CANCLD')
+  - name: approval_amount_is_positive
+    assert: gross_approval > 0
+  - name: guarantee_not_above_approval
+    assert: sba_guaranteed <= gross_approval
+  - name: charged_off_loan_has_a_date
+    assert: NOT is_charged_off OR charge_off_date IS NOT NULL
+  - name: only_charged_off_loans_have_an_amount
+    assert: is_charged_off OR charge_off_amount = 0

@@ -1,0 +1,81 @@
+version: 1
+type: metrics_view
+display_name: SBA 7(a) loans
+
+model: sba_loans
+timeseries: approval_date
+smallest_time_grain: month
+first_month_of_year: 10   # the federal fiscal year starts in October
+
+dimensions:
+  - name: loan_status
+    display_name: Loan status
+    column: loan_status
+    description: Current status, from SBA's five status codes
+  - name: approval_fy
+    display_name: Approval fiscal year
+    column: approval_fy
+  - name: project_state
+    display_name: State
+    column: project_state
+  - name: lender
+    display_name: Lender
+    column: lender
+  - name: processing_method
+    display_name: Processing method
+    column: processing_method
+  - name: business_type
+    display_name: Business type
+    column: business_type
+  - name: business_age
+    display_name: Business age
+    column: business_age
+  - name: naics_sector
+    display_name: Industry sector (NAICS, 2 digits)
+    column: naics_sector
+
+measures:
+  - name: loans
+    display_name: Loans approved
+    expression: COUNT(*)
+    format_preset: humanize
+  - name: gross_approved
+    display_name: Amount approved
+    expression: SUM(gross_approval)
+    format_preset: currency_usd
+  - name: sba_guaranteed
+    display_name: Amount guaranteed by SBA
+    expression: SUM(sba_guaranteed)
+    format_preset: currency_usd
+  - name: disbursed_loans
+    display_name: Loans disbursed
+    description: Paid in full, charged off, or still open
+    expression: COUNT(*) FILTER (WHERE is_disbursed)
+    format_preset: humanize
+  - name: charged_off_loans
+    display_name: Loans charged off
+    expression: COUNT(*) FILTER (WHERE is_charged_off)
+    format_preset: humanize
+  - name: charge_off_amount
+    display_name: Amount charged off
+    expression: SUM(charge_off_amount)
+    format_preset: currency_usd
+  - name: charge_off_rate
+    display_name: Charge-off rate (by count)
+    description: Loans charged off as a share of loans disbursed
+    expression: COUNT(*) FILTER (WHERE is_charged_off) / NULLIF(COUNT(*) FILTER (WHERE is_disbursed), 0)
+    format_preset: percentage
+    valid_percent_of_total: false
+  - name: charge_off_rate_amount
+    display_name: Charge-off rate (by amount)
+    description: Amount charged off as a share of the amount approved on disbursed loans
+    expression: SUM(charge_off_amount) / NULLIF(SUM(gross_approval) FILTER (WHERE is_disbursed), 0)
+    format_preset: percentage
+    valid_percent_of_total: false
+
+explore:
+  display_name: SBA 7(a) loan portfolio
+  defaults:
+    time_range: inf
+    measures: [loans, gross_approved, charged_off_loans, charge_off_amount, charge_off_rate]
+    dimensions: [loan_status, approval_fy, project_state, lender]

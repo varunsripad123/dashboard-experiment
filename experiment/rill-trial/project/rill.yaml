@@ -1,0 +1,4 @@
+compiler: rillv1
+display_name: SBA 7(a) loans
+description: Trial of Rill on public loan data. U.S. Small Business Administration 7(a) loans approved from fiscal year 2010, snapshot as of 2026-09-30.
+olap_connector: duckdb
