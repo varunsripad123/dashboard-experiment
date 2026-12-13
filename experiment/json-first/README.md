@@ -70,9 +70,10 @@ Other checks:
 
 ## Run it
 
-Needs the test database (`../setup/start_db.sh`) and `pip install jsonschema`. Run from this folder.
+Needs the test database (`../setup/start_db.sh`) and the `jsonschema` Python package. Run from this folder.
 
 ```bash
+python3 -m venv .venv && source .venv/bin/activate && python3 -m pip install jsonschema
 python3 compile.py spec/aging_summary.v1.0.json
 python3 ../setup/compare.py build/v1.0/report.sql
 python3 ../setup/compare2.py build/v1.0/report.sql
