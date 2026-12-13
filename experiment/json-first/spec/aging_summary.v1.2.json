@@ -1,0 +1,157 @@
+{
+  "dashboard_id": "aging-summary-arrears-in-months",
+  "title": "Aging Summary (Arrears in Months)",
+  "version": "1.2",
+  "owner": "loan-portfolio-team",
+  "kind": "bucketed_summary",
+
+  "parameters": [
+    {"name": "officeId", "meaning": "the chosen office"},
+    {"name": "currencyId", "meaning": "one currency code, or -1 for all currencies"},
+    {"name": "currentUserHierarchy", "meaning": "the office path of the user running the report"}
+  ],
+
+  "rows": {
+    "what": "loans",
+    "table": "m_loan", "alias": "ml",
+    "joins": [
+      {"type": "inner", "table": "m_client", "alias": "mc", "left": "mc.id", "right": "ml.client_id"},
+      {"type": "left", "table": "m_loan_arrears_aging", "alias": "laa", "left": "laa.loan_id", "right": "ml.id"}
+    ]
+  },
+
+  "scope": {
+    "type": "office_hierarchy",
+    "office_column": "mc.office_id",
+    "office_param": "officeId",
+    "user_hierarchy_param": "currentUserHierarchy"
+  },
+
+  "filters": [
+    {"column": "ml.loan_status_id", "equals": 300, "meaning": "active loans only"},
+    {"column": "ml.currency_code", "equals_param": "currencyId", "all_value": "-1", "meaning": "one currency, or all"}
+  ],
+
+  "group_by": {
+    "column": "ml.currency_code",
+    "header": "currency",
+    "lookup": {"table": "m_organisation_currency", "code_column": "code", "name_column": "name"},
+    "show": "name",
+    "sort_by": "code"
+  },
+
+  "data_contracts": {
+    "ml.currency_code": {
+      "allowed_values": {"from_table": "m_organisation_currency", "column": "code"},
+      "on_unknown_value": "exclude_silently"
+    }
+  },
+
+  "bucket": {
+    "header": "Days In Arrears",
+    "measure": {
+      "type": "days_from_date_to_today",
+      "date_column": "laa.overdue_since_date_derived",
+      "if_missing": "treat_as_today"
+    },
+    "buckets": [
+      {"label": "On Schedule", "up_to_days": 0},
+      {"label": "0 - 30", "up_to_days": 30},
+      {"label": "30 - 60", "up_to_days": 60},
+      {"label": "60 - 90", "up_to_days": 90},
+      {"label": "90 - 120", "up_to_days": 120},
+      {"label": "120 - 180", "up_to_days": 180},
+      {"label": "180 - 360", "up_to_days": 360},
+      {"label": "> 360"}
+    ],
+    "show_empty": true
+  },
+
+  "columns": [
+    {"header": "No Of Loans", "count": "rows"},
+    {"header": "Original Principal", "sum": ["ml.principal_disbursed_derived"]},
+    {"header": "Original Interest", "sum": ["ml.interest_charged_derived"]},
+    {"header": "Principal Paid", "sum": ["ml.principal_repaid_derived"]},
+    {"header": "Interest Paid", "sum": ["ml.interest_repaid_derived"]},
+    {"header": "Principal Overdue", "sum": ["laa.principal_overdue_derived"]},
+    {"header": "Interest Overdue", "sum": ["laa.interest_overdue_derived"]},
+    {"header": "Total Overdue", "sum": ["laa.principal_overdue_derived", "laa.interest_overdue_derived"]}
+  ],
+
+  "acceptance_examples": [
+    {
+      "case": "a loan exactly 30 days overdue is in 0 - 30, and 31 days is in 30 - 60",
+      "configured_currencies": {"USD": "US Dollar"},
+      "loans": [
+        {"currency": "USD", "status": 300, "days_overdue": 30, "principal": 1000, "principal_overdue": 100},
+        {"currency": "USD", "status": 300, "days_overdue": 31, "principal": 2000, "principal_overdue": 200}
+      ],
+      "expect": [
+        {"currency": "US Dollar", "Days In Arrears": "0 - 30", "No Of Loans": 1, "Original Principal": 1000, "Principal Overdue": 100},
+        {"currency": "US Dollar", "Days In Arrears": "30 - 60", "No Of Loans": 1, "Original Principal": 2000, "Principal Overdue": 200}
+      ]
+    },
+    {
+      "case": "no overdue record, blank date, 0 days and a future date all count as On Schedule, and keep their overdue amounts",
+      "configured_currencies": {"USD": "US Dollar"},
+      "loans": [
+        {"currency": "USD", "status": 300, "principal": 1000},
+        {"currency": "USD", "status": 300, "days_overdue": null, "principal": 1000, "principal_overdue": 50},
+        {"currency": "USD", "status": 300, "days_overdue": 0, "principal": 1000, "principal_overdue": 20},
+        {"currency": "USD", "status": 300, "days_overdue": -5, "principal": 1000, "principal_overdue": 10}
+      ],
+      "expect": [
+        {"currency": "US Dollar", "Days In Arrears": "On Schedule", "No Of Loans": 4, "Original Principal": 4000, "Principal Overdue": 80},
+        {"currency": "US Dollar", "Days In Arrears": "0 - 30", "No Of Loans": 0, "Original Principal": 0}
+      ]
+    },
+    {
+      "case": "closed loans are left out",
+      "configured_currencies": {"USD": "US Dollar"},
+      "loans": [
+        {"currency": "USD", "status": 300, "days_overdue": 400, "principal": 1000},
+        {"currency": "USD", "status": 600, "days_overdue": 400, "principal": 9000}
+      ],
+      "expect": [
+        {"currency": "US Dollar", "Days In Arrears": "> 360", "No Of Loans": 1, "Original Principal": 1000}
+      ]
+    },
+    {
+      "case": "a loan in a currency that is not configured is left out (behaviour of the old report)",
+      "configured_currencies": {"USD": "US Dollar"},
+      "loans": [
+        {"currency": "USD", "status": 300, "days_overdue": 45, "principal": 1000},
+        {"currency": "GBP", "status": 300, "days_overdue": 45, "principal": 5000}
+      ],
+      "expect_row_count": 8,
+      "expect": [
+        {"currency": "US Dollar", "Days In Arrears": "30 - 60", "No Of Loans": 1, "Original Principal": 1000}
+      ]
+    },
+    {
+      "case": "a loan 120 days overdue is in 90 - 120, and 121 days is in 120 - 180",
+      "configured_currencies": {"USD": "US Dollar"},
+      "loans": [
+        {"currency": "USD", "status": 300, "days_overdue": 120, "principal": 1000, "principal_overdue": 100},
+        {"currency": "USD", "status": 300, "days_overdue": 121, "principal": 2000, "principal_overdue": 200}
+      ],
+      "expect_row_count": 8,
+      "expect": [
+        {"currency": "US Dollar", "Days In Arrears": "90 - 120", "No Of Loans": 1, "Original Principal": 1000, "Principal Overdue": 100},
+        {"currency": "US Dollar", "Days In Arrears": "120 - 180", "No Of Loans": 1, "Original Principal": 2000, "Principal Overdue": 200}
+      ]
+    },
+    {
+      "case": "Total Overdue is principal overdue plus interest overdue",
+      "configured_currencies": {"USD": "US Dollar"},
+      "loans": [
+        {"currency": "USD", "status": 300, "days_overdue": 10, "principal": 1000, "principal_overdue": 100, "interest_overdue": 10},
+        {"currency": "USD", "status": 300, "days_overdue": 20, "principal": 1000, "principal_overdue": 300, "interest_overdue": 30}
+      ],
+      "expect": [
+        {"currency": "US Dollar", "Days In Arrears": "0 - 30", "No Of Loans": 2, "Principal Overdue": 400, "Interest Overdue": 40, "Total Overdue": 440},
+        {"currency": "US Dollar", "Days In Arrears": "> 360", "No Of Loans": 0, "Total Overdue": 0}
+      ]
+    }
+  ]
+}
