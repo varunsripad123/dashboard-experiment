@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard platform prototype</title>
+<style>
+  :root { --ink:#1c1f24; --quiet:#5c6470; --line:#d9dde3; --bg:#f5f6f8; --card:#fff; --accent:#1f5fbf; --accent-bg:#e8f0fc; --good:#1a7f4b; --bad:#b3261e; --warn:#8a5a00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:14px 24px; }
+  header h1 { font-size:18px; margin:0 0 2px; }
+  header p { margin:0; color:var(--quiet); }
+  .banner { background:#fff7e0; border-bottom:1px solid #ecd9a0; color:var(--warn); padding:6px 24px; font-size:13px; }
+  main { display:grid; grid-template-columns:minmax(340px,420px) 1fr; gap:16px; padding:16px 24px 32px; align-items:start; }
+  @media (max-width:900px){ main{ grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:16px; }
+  .step { display:flex; align-items:baseline; gap:8px; margin:0 0 8px; }
+  .step b { background:var(--accent); color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; flex:none; }
+  .step h2 { font-size:15px; margin:0; }
+  .step span { color:var(--quiet); font-size:12.5px; }
+  textarea, input[type=text], select, input[type=date] { font:inherit; color:inherit; border:1px solid var(--line); border-radius:6px; padding:6px 8px; background:#fff; }
+  textarea { width:100%; resize:vertical; }
+  #definition { font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; min-height:200px; }
+  button { font:inherit; border:1px solid var(--line); background:#fff; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .chips button { font-size:12.5px; padding:3px 9px; border-radius:999px; color:var(--quiet); text-align:left; }
+  .note { color:var(--quiet); font-size:12.5px; margin:6px 0 0; }
+  .check { margin-top:8px; font-size:13px; padding:6px 10px; border-radius:6px; }
+  .check.ok { background:#e7f5ec; color:var(--good); }
+  .check.err { background:#fde9e7; color:var(--bad); }
+  .check ul { margin:4px 0 0 18px; padding:0; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .store-item { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-top:1px solid var(--line); font-size:13px; }
+  .store-item:first-child { border-top:0; }
+  .tag { font-size:11.5px; border-radius:999px; padding:1px 8px; background:var(--accent-bg); color:var(--accent); white-space:nowrap; }
+  .tag.draft { background:#fff3d6; color:var(--warn); }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin:12px 0; }
+  .tabs button { border:0; border-bottom:2px solid transparent; border-radius:0; background:none; padding:6px 10px; color:var(--quiet); }
+  .tabs button.on { color:var(--accent); border-bottom-color:var(--accent); font-weight:600; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { color:var(--quiet); font-weight:600; font-size:12px; text-transform:capitalize; white-space:nowrap; }
+  td select, td input { padding:3px 6px; font-size:13px; }
+  td input[type=text] { width:100%; min-width:120px; }
+  .tablewrap { overflow:auto; max-height:420px; }
+  .meta { display:flex; flex-wrap:wrap; gap:6px 16px; color:var(--quiet); font-size:12.5px; margin-top:10px; }
+  .meta code { color:var(--ink); background:var(--bg); padding:1px 6px; border-radius:4px; }
+  .email { border:1px solid var(--line); border-radius:6px; padding:12px; background:#fcfcfd; }
+  .email dl { display:grid; grid-template-columns:70px 1fr; gap:2px 8px; margin:0 0 10px; font-size:13px; }
+  .email dt { color:var(--quiet); }
+  .email dd { margin:0; }
+  .log { font-size:12.5px; max-height:160px; overflow:auto; }
+  .log div { padding:3px 0; border-top:1px solid var(--line); }
+  .log div:first-child { border-top:0; }
+  .empty { color:var(--quiet); padding:16px 0; }
+  .bar text { font-size:12px; fill:var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Dashboard platform prototype</h1>
+  <p>Describe a dashboard, approve its definition, then run it. One engine runs every definition the same way every time.</p>
+</header>
+<div class="banner">Demo only. All data is made up. The "drafter" uses simple keyword rules as a stand-in for an AI model.</div>
+
+<main>
+  <section>
+    <div class="card">
+      <div class="step"><b>1</b><h2>Build</h2><span>Describe it; the drafter writes a definition</span></div>
+      <textarea id="ask" rows="2" placeholder="Describe the dashboard you want in plain English"></textarea>
+      <div class="chips" id="chips"></div>
+      <button class="primary" id="draftBtn">Draft definition</button>
+      <p class="note">Edit the definition below if the draft is not quite right.</p>
+      <textarea id="definition" spellcheck="false"></textarea>
+      <div id="check"></div>
+    </div>
+
+    <div class="card">
+      <div class="step"><b>2</b><h2>Approve</h2><span>Nothing runs for real until an owner signs off</span></div>
+      <div class="row">
+        <button class="primary" id="approveBtn">Approve definition</button>
+        <span class="note" style="margin:0">Saved with a version number.</span>
+      </div>
+      <h3 style="font-size:13px;margin:14px 0 4px;color:var(--quiet)">Definition store</h3>
+      <div id="store"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="step"><b>3</b><h2>Run</h2><span>The engine reads the definition. No AI at this step.</span></div>
+      <div class="row">
+        <label>Definition <select id="pick"></select></label>
+        <label>Viewing as <select id="who"></select></label>
+        <button id="rerun">Run again</button>
+      </div>
+      <div class="step" style="margin-top:14px"><b>4</b><h2>Deliver</h2><span>One definition, several outputs</span></div>
+      <div class="tabs" id="tabs"></div>
+      <div id="out"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:14px;margin:0 0 6px">Edit history</h3>
+      <p class="note" style="margin:0 0 6px">Edits are saved separately with who and when. Source data is never overwritten.</p>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ---------- Made-up data (the "shared layer") ---------- */
+function rng(seed){ let s = seed; return () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296; }
+const pick = (r, a) => a[Math.floor(r() * a.length)];
+const PEOPLE = ["Priya N.", "Marcus L.", "Dana K."];
+const iso = (base, addDays) => { const d = new Date(Date.UTC(2026, 11, base)); d.setUTCDate(d.getUTCDate() + addDays); return d.toISOString().slice(0, 10); };
+
+function makeFindings(){
+  const r = rng(7), apps = ["Payments API","Client Portal","Pricing Engine","Document Reader","Advisor Desktop","Reporting Hub"];
+  const titles = ["Outdated library","Hardcoded credential","Weak TLS setting","Missing input check","Verbose error logging","Unpatched container image","Open admin port","Expired certificate"];
+  const rows = [];
+  for (let i = 1; i <= 36; i++){
+    const app = pick(r, apps);
+    rows.push({ id:"F-" + String(100 + i), finding:pick(r, titles), application:app, severity:pick(r, ["Critical","High","High","Medium","Medium","Low"]),
+      owner:PEOPLE[apps.indexOf(app) % 3], due_date:iso(14, Math.floor(r() * 60)), status:pick(r, ["Open","Open","In progress","Closed"]) });
+  }
+  return rows;
+}
+function makeRequests(){
+  const r = rng(21), rows = [];
+  const types = ["Address change","Account transfer","Fee query","Beneficiary update","Statement request","Tax document"];
+  for (let i = 1; i <= 40; i++){
+    const opened = Math.floor(r() * 30);
+    rows.push({ id:"R-" + String(500 + i), type:pick(r, types), segment:pick(r, ["Private","Premier","Retail"]), advisor:pick(r, PEOPLE),
+      opened:iso(-18, opened), due_date:iso(-18, opened + 10), status:pick(r, ["Open","Open","In progress","Closed"]) });
+  }
+  return rows;
+}
+const SOURCES = {
+  findings: { label:"Security findings", ownerField:"owner", fields:["id","finding","application","severity","owner","due_date","status"], rows:makeFindings() },
+  requests: { label:"Client service requests", ownerField:"advisor", fields:["id","type","segment","advisor","opened","due_date","status"], rows:makeRequests() }
+};
+const EDITABLE = { status:["Open","In progress","Closed"], comment:"text", due_date:"date" };
+const USERS = ["Risk lead (sees all)", ...PEOPLE];
+const KEYS = ["name","source","show","filter","sort","editable","access","chart","deliver"];
+
+/* ---------- Drafter: stand-in for the AI model ---------- */
+function draft(text){
+  const t = " " + text.toLowerCase() + " ";
+  const has = (...w) => w.some(x => t.includes(x));
+  const source = has("request","client","service","advisor") ? "requests" : "findings";
+  const S = SOURCES[source];
+  const tracker = has("track","update","manage","tracker");
+  const filters = [];
+  if (has(" open","outstanding","not closed")) filters.push("status is not Closed");
+  if (source === "findings"){
+    const sev = ["critical","high","medium","low"].filter(s => t.includes(s)).map(s => s[0].toUpperCase() + s.slice(1));
+    if (sev.length) filters.push("severity is " + sev.join(" or "));
+  }
+  const grouping = t.replace(/(sorted|sort|ordered|order) by \w+( date)?/g, " ");   // "sorted by X" is not a chart request
+  const byField = S.fields.find(f => grouping.includes("by " + f.replace("_"," ")) || t.includes("per " + f) || t.includes("each " + f));
+  const show = S.fields.filter(f => f !== "id").concat(tracker ? ["comment"] : []);
+  const lines = [
+    "name: " + (filters.includes("status is not Closed") ? "Open " : "") + S.label.toLowerCase() + (tracker ? " tracker" : " report"),
+    "source: " + source,
+    "show: " + show.join(", ")
+  ];
+  if (filters.length) lines.push("filter: " + filters.join(" and "));
+  lines.push("sort: " + (has("oldest") && source === "requests" ? "opened" : "due_date"));
+  if (tracker) lines.push("editable: status, comment, due_date");
+  lines.push("access: " + (has(" my "," i own"," own ","their own","each advisor","each owner") ? "by owner" : "all"));
+  if (byField) lines.push("chart: count by " + byField);
+  const deliver = ["screen"];
+  if (has("email","weekly","daily","inbox")) deliver.push(has("daily") ? "email daily" : "email weekly");
+  if (has("csv","export","download","excel")) deliver.push("csv");
+  lines.push("deliver: " + deliver.join(", "));
+  lines[0] = lines[0].replace(/^name: (.)/, (m, c) => "name: " + c.toUpperCase());
+  return lines.join("\n");
+}
+
+/* ---------- Format check: every definition must pass before it can run ---------- */
+function parse(text){
+  const def = {}, errors = [];
+  text.split("\n").forEach((line, n) => {
+    const l = line.replace(/#.*$/, "").trim();
+    if (!l) return;
+    const m = l.match(/^([a-z_]+)\s*:\s*(.*)$/);
+    if (!m) { errors.push("Line " + (n + 1) + " is not in the form \"key: value\"."); return; }
+    if (!KEYS.includes(m[1])) { errors.push("Unknown key \"" + m[1] + "\". Allowed: " + KEYS.join(", ") + "."); return; }
+    def[m[1]] = m[2].trim();
+  });
+  const list = v => (v || "").split(",").map(s => s.trim()).filter(Boolean);
+  if (!def.name) errors.push("A name is required.");
+  const S = SOURCES[def.source];
+  if (!S) { errors.push("Source must be one of: " + Object.keys(SOURCES).join(", ") + "."); return { def, errors }; }
+  const known = f => S.fields.includes(f) || f === "comment";
+  def.show = list(def.show);
+  if (!def.show.length) errors.push("\"show\" needs at least one field.");
+  def.show.filter(f => !known(f)).forEach(f => errors.push("\"" + f + "\" is not a field of " + def.source + "."));
+  def.editable = list(def.editable);
+  def.editable.filter(f => !(f in EDITABLE)).forEach(f => errors.push("\"" + f + "\" cannot be made editable. Allowed: " + Object.keys(EDITABLE).join(", ") + "."));
+  def.editable.filter(f => f in EDITABLE && !def.show.includes(f)).forEach(f => errors.push("Editable field \"" + f + "\" must also be listed in \"show\"."));
+  def.filters = [];
+  if (def.filter) def.filter.split(/\s+and\s+/).forEach(c => {
+    const m = c.match(/^(\w+)\s+is\s+(not\s+)?(.+)$/);
+    if (!m) errors.push("Filter \"" + c + "\" must read \"field is value\" or \"field is not value\".");
+    else if (!S.fields.includes(m[1])) errors.push("Filter field \"" + m[1] + "\" is not a field of " + def.source + ".");
+    else def.filters.push({ field:m[1], not:!!m[2], values:m[3].split(/\s+or\s+/).map(s => s.trim().toLowerCase()) });
+  });
+  if (def.sort && !S.fields.includes(def.sort)) errors.push("Sort field \"" + def.sort + "\" is not a field of " + def.source + ".");
+  def.access = def.access || "all";
+  if (!["all","by owner"].includes(def.access)) errors.push("Access must be \"all\" or \"by owner\".");
+  if (def.chart){
+    const m = def.chart.match(/^count by (\w+)$/);
+    if (!m || !S.fields.includes(m[1])) errors.push("Chart must read \"count by <field>\" using a field of " + def.source + ".");
+    else def.chartField = m[1];
+  }
+  def.deliver = list(def.deliver || "screen");
+  def.deliver.filter(d => !["screen","csv","email weekly","email daily"].includes(d)).forEach(d => errors.push("Unknown delivery \"" + d + "\". Allowed: screen, csv, email weekly, email daily."));
+  return { def, errors };
+}
+
+/* ---------- Engine: plain code, no AI ---------- */
+const edits = [];   // the separate edits table: {id, field, value, who, when}
+function currentRows(source){
+  const latest = {};
+  edits.filter(e => e.source === source).forEach(e => { latest[e.id + "|" + e.field] = e.value; });
+  return SOURCES[source].rows.map(r => {
+    const row = Object.assign({ comment:"" }, r);
+    Object.keys(EDITABLE).forEach(f => { const k = r.id + "|" + f; if (k in latest) row[f] = latest[k]; });
+    return row;
+  });
+}
+function run(def, user){
+  const S = SOURCES[def.source];
+  let rows = currentRows(def.source);
+  if (def.access === "by owner" && PEOPLE.includes(user)) rows = rows.filter(r => r[S.ownerField] === user);
+  def.filters.forEach(f => { rows = rows.filter(r => f.values.includes(String(r[f.field]).toLowerCase()) !== f.not); });
+  if (def.sort) rows.sort((a, b) => String(a[def.sort]).localeCompare(String(b[def.sort])) || a.id.localeCompare(b.id));
+  return rows;
+}
+function fingerprint(def, rows){
+  const s = JSON.stringify(rows.map(r => [r.id].concat(def.show.map(f => r[f]))));
+  let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  return h.toString(16).padStart(8, "0");
+}
+
+/* ---------- Screen ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const store = [];   // approved definitions: {name, version, text, at}
+let tab = "screen", runs = 0;
+
+const EXAMPLES = [
+  "Tracker of open findings I own, sorted by due date, emailed weekly",
+  "Report of critical and high findings by application, export to CSV",
+  "Track open client service requests by type for each advisor, daily email"
+];
+$("chips").innerHTML = EXAMPLES.map((e, i) => "<button data-i='" + i + "'>" + esc(e) + "</button>").join("");
+$("chips").onclick = e => { if (e.target.dataset.i){ $("ask").value = EXAMPLES[e.target.dataset.i]; doDraft(); } };
+$("who").innerHTML = USERS.map(u => "<option>" + esc(u) + "</option>").join("");
+
+function doDraft(){
+  if (!$("ask").value.trim()) return;
+  $("definition").value = draft($("ask").value);
+  $("pick").value = "draft"; refresh();
+}
+function showCheck(){
+  const { errors } = parse($("definition").value), el = $("check");
+  if (!$("definition").value.trim()) { el.innerHTML = ""; $("approveBtn").disabled = true; return false; }
+  el.className = "check " + (errors.length ? "err" : "ok");
+  el.innerHTML = errors.length ? "Format check failed. This definition cannot run:<ul>" + errors.map(e => "<li>" + esc(e) + "</li>").join("") + "</ul>" : "Format check passed.";
+  $("approveBtn").disabled = errors.length > 0;
+  return !errors.length;
+}
+function renderStore(){
+  $("store").innerHTML = store.length ? store.map(s => "<div class='store-item'><span>" + esc(s.name) + "</span><span class='tag'>v" + s.version + " approved " + s.at + "</span></div>").join("") : "<div class='empty'>Nothing approved yet.</div>";
+  const cur = $("pick").value;
+  const latest = {}; store.forEach((s, i) => { latest[s.name] = i; });
+  $("pick").innerHTML = "<option value='draft'>Draft (preview, not approved)</option>" + Object.values(latest).map(i => "<option value='" + i + "'>" + esc(store[i].name) + " (v" + store[i].version + ")</option>").join("");
+  if ([...$("pick").options].some(o => o.value === cur)) $("pick").value = cur;
+}
+function approve(){
+  const { def, errors } = parse($("definition").value);
+  if (errors.length) return;
+  const version = store.filter(s => s.name === def.name).length + 1;
+  store.push({ name:def.name, version, text:$("definition").value, at:new Date().toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" }) });
+  renderStore(); $("pick").value = String(store.length - 1); refresh();
+}
+function selected(){
+  const v = $("pick").value, isDraft = v === "draft";
+  const text = isDraft ? $("definition").value : store[Number(v)].text;
+  const { def, errors } = parse(text);
+  return { def, errors, isDraft, empty:!text.trim() };
+}
+function cell(def, r, f, canEdit){
+  if (!canEdit || !def.editable.includes(f)) return esc(r[f]);
+  const a = "data-id='" + esc(r.id) + "' data-f='" + f + "'";
+  if (Array.isArray(EDITABLE[f])) return "<select " + a + ">" + EDITABLE[f].map(o => "<option" + (o === r[f] ? " selected" : "") + ">" + o + "</option>").join("") + "</select>";
+  if (EDITABLE[f] === "date") return "<input type='date' " + a + " value='" + esc(r[f]) + "'>";
+  return "<input type='text' " + a + " value='" + esc(r[f]) + "' placeholder='Add a comment'>";
+}
+function tableHtml(def, rows, canEdit){
+  if (!rows.length) return "<div class='empty'>No rows match for this viewer.</div>";
+  return "<div class='tablewrap'><table><thead><tr><th>id</th>" + def.show.map(f => "<th>" + esc(f.replace("_", " ")) + "</th>").join("") + "</tr></thead><tbody>" +
+    rows.map(r => "<tr><td>" + esc(r.id) + "</td>" + def.show.map(f => "<td>" + cell(def, r, f, canEdit) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+}
+function chartHtml(def, rows){
+  const counts = {}; rows.forEach(r => { counts[r[def.chartField]] = (counts[r[def.chartField]] || 0) + 1; });
+  const items = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  if (!items.length) return "<div class='empty'>No rows to chart.</div>";
+  const max = items[0][1], h = items.length * 30 + 10;
+  return "<svg class='bar' viewBox='0 0 640 " + h + "' width='100%' role='img' aria-label='Count by " + esc(def.chartField) + "'>" + items.map(([k, v], i) =>
+    "<text x='150' y='" + (i * 30 + 21) + "' text-anchor='end'>" + esc(k) + "</text><rect x='160' y='" + (i * 30 + 8) + "' height='18' rx='3' width='" + Math.max(2, v / max * 420) + "' fill='#1f5fbf'/><text x='" + (168 + v / max * 420) + "' y='" + (i * 30 + 21) + "'>" + v + "</text>").join("") + "</svg>";
+}
+function csvText(def, rows){
+  const q = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  return [["id"].concat(def.show).join(",")].concat(rows.map(r => [r.id].concat(def.show.map(f => r[f])).map(q).join(","))).join("\n");
+}
+function refresh(){
+  showCheck();
+  const { def, errors, isDraft, empty } = selected(), user = $("who").value;
+  if (empty || errors.length){
+    $("tabs").innerHTML = ""; $("meta").innerHTML = "";
+    $("out").innerHTML = "<div class='empty'>" + (empty ? "Describe a dashboard on the left, or pick an approved definition." : "The draft fails the format check, so the engine will not run it.") + "</div>";
+    renderLog(); return;
+  }
+  const rows = run(def, user); runs++;
+  const tabsAvail = [["screen", def.editable.length ? "Tracker" : "Table"]];
+  if (def.chartField) tabsAvail.push(["chart", "Chart"]);
+  const mail = def.deliver.find(d => d.startsWith("email"));
+  if (mail) tabsAvail.push(["email", "Email"]);
+  if (def.deliver.includes("csv")) tabsAvail.push(["csv", "CSV"]);
+  if (!tabsAvail.some(t => t[0] === tab)) tab = "screen";
+  $("tabs").innerHTML = tabsAvail.map(t => "<button data-t='" + t[0] + "' class='" + (t[0] === tab ? "on" : "") + "'>" + t[1] + "</button>").join("");
+  let html = "";
+  if (tab === "screen") html = (isDraft && def.editable.length ? "<p class='note' style='margin:0 0 8px'>Preview is read-only. Editing is switched on after approval.</p>" : "") + tableHtml(def, rows, !isDraft);
+  if (tab === "chart") html = chartHtml(def, rows);
+  if (tab === "email") html = "<div class='email'><dl><dt>To</dt><dd>" + esc(user) + "</dd><dt>Subject</dt><dd>" + esc(def.name) + ": " + rows.length + " items</dd><dt>Sent</dt><dd>" + (mail === "email daily" ? "Every day at 08:00" : "Every Monday at 08:00") + "</dd></dl>" + tableHtml(def, rows.slice(0, 8), false) + (rows.length > 8 ? "<p class='note'>Showing the first 8 of " + rows.length + " rows. The full list is attached as CSV.</p>" : "") + "</div>";
+  if (tab === "csv") html = "<button id='dl' class='primary'>Download CSV (" + rows.length + " rows)</button><pre style='font-size:12px;overflow:auto;max-height:300px;background:var(--bg);padding:10px;border-radius:6px'>" + esc(csvText(def, rows).split("\n").slice(0, 12).join("\n")) + "</pre>";
+  $("out").innerHTML = html;
+  if ($("dl")) $("dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csvText(def, rows)], { type:"text/csv" })); a.download = def.name.replace(/\W+/g, "-").toLowerCase() + ".csv"; a.click(); };
+  $("meta").innerHTML = "<span>" + (isDraft ? "<span class='tag draft'>Preview</span>" : "<span class='tag'>Approved</span>") + "</span><span>Rows: <code>" + rows.length + "</code></span><span>Access: <code>" + esc(def.access) + "</code></span><span>Result fingerprint: <code>" + fingerprint(def, rows) + "</code></span><span>Runs this session: <code>" + runs + "</code></span>";
+  renderLog();
+}
+function renderLog(){
+  $("log").innerHTML = edits.length ? edits.slice().reverse().map(e => "<div><b>" + esc(e.who) + "</b> set <b>" + esc(e.field.replace("_", " ")) + "</b> of " + esc(e.id) + " to \"" + esc(e.value) + "\" at " + e.when + "</div>").join("") : "<div class='empty' style='padding:4px 0'>No edits yet. Approve a tracker, then change a status or add a comment.</div>";
+}
+$("out").addEventListener("change", e => {
+  const d = e.target.dataset; if (!d.id) return;
+  const { def } = selected();
+  edits.push({ source:def.source, id:d.id, field:d.f, value:e.target.value, who:$("who").value, when:new Date().toLocaleTimeString([], { hour:"2-digit", minute:"2-digit", second:"2-digit" }) });
+  refresh();
+});
+$("tabs").onclick = e => { if (e.target.dataset.t){ tab = e.target.dataset.t; refresh(); } };
+$("draftBtn").onclick = doDraft;
+$("approveBtn").onclick = approve;
+$("definition").oninput = () => { $("pick").value = "draft"; refresh(); };
+$("pick").onchange = refresh; $("who").onchange = refresh; $("rerun").onclick = refresh;
+
+/* One definition is approved already, so the Run side is not empty at the start. */
+store.push({ name:"Open security findings tracker", version:1, at:"earlier",
+  text:"name: Open security findings tracker\nsource: findings\nshow: finding, application, severity, owner, due_date, status, comment\nfilter: status is not Closed\nsort: due_date\neditable: status, comment, due_date\naccess: by owner\nchart: count by severity\ndeliver: screen, email weekly, csv" });
+renderStore(); $("pick").value = "0"; refresh();
+</script>
+</body>
+</html>

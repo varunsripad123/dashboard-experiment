@@ -1,0 +1,44 @@
+# Can English be the source for a report?
+
+A small test on public code and made-up data.
+
+**Question:** if a banking report is described in English and code is generated from the description, does the same result come out every time, and does it match the original?
+
+**Report used:** "Aging Summary (Arrears in Months)" from [Apache Fineract](https://github.com/apache/fineract), an open-source core banking platform. Fineract stores the report as SQL, so there is an exact original to compare against.
+
+## Result
+
+| Description | Form | Generated queries matching the original |
+|---|---|---|
+| [v1](description-v1.md) | 15 lines, plain English | 0 of 3 |
+| [v2](description-v2.md) | 31 lines, plain English plus edge-case rules | 3 of 3 |
+| [v3](description-v3.md) | same rules under fixed headings | 3 of 3 |
+
+- Each query was generated in a separate session that saw only the description and the table definitions.
+- v2 and v3 queries were also checked on a second set of 300 random loans built afterwards: 12 of 12 cases matched for each.
+- The generated code was different every time, including when the output was identical.
+- The edge-case rules in v2 were found by reading the original SQL and seeing which rows differed.
+
+Limits: one report, three runs per round, one AI model. An AI assistant was used for the setup and the generations.
+
+Details and the list of traps are in [TEST-CASE.md](TEST-CASE.md).
+
+## Run it
+
+Needs Docker and Python 3.
+
+```bash
+./setup/start_db.sh
+docker exec -i fineract-exp mariadb -uroot -pexp < setup/data2.sql
+python3 setup/compare.py generated/v1/run-1.sql     # first data set, 21 loans
+python3 setup/compare2.py generated/v2/run-1.sql    # second data set, 300 loans
+```
+
+## Contents
+
+- `original/` Fineract's report SQL, unmodified (Apache License 2.0).
+- `setup/` table definitions, synthetic loans, run and compare scripts.
+- `expected/` output of the original on the first data set.
+- `generated/` the nine generated queries.
+
+All loan data is synthetic.
