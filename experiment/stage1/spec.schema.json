@@ -29,6 +29,7 @@
           "properties": {"table": {"$ref": "#/$defs/name"}, "column": {"$ref": "#/$defs/name"}}},
         "on_unknown_value": {"enum": ["exclude_silently", "exclude_and_flag", "show_and_flag"]}}}},
     "delivery": {"type": "object", "additionalProperties": false, "required": ["viewer"],
-      "properties": {"viewer": {"enum": ["deephaven", "excel", "powerbi"]}}}
+      "properties": {"viewer": {"enum": ["deephaven", "excel", "powerbi"]},
+        "defaults": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[A-Za-z0-9.-]+$"}}}}
   }
 }

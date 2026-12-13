@@ -77,7 +77,7 @@ Line counts leave out the version number. Each change also added or edited one t
 
 - One report. `query.sql` was written fresh as named steps and checked against the original; it is not the legacy SQL.
 - The tests were written for this experiment. In practice the owner supplies them.
-- No viewer yet: `"delivery": {"viewer": "deephaven"}` is declared and nothing reads it.
+- The viewer is a first pass in Deephaven: see [viewer/README.md](viewer/README.md).
 - Small synthetic data sets.
 - An AI assistant was used to write `query.sql`, the spec, the tests and `dash.py`. Nothing uses AI when they run.
 
@@ -95,3 +95,5 @@ python3 dash.py regress dashboards/loan-aging/v1.0 dashboards/loan-aging/v1.1
 python3 dash.py quality dashboards/loan-aging/v1.3
 python3 dash.py describe dashboards/loan-aging/v1.3
 ```
+
+To see it in Deephaven: [viewer/README.md](viewer/README.md).
