@@ -1,0 +1,42 @@
+{
+  "dashboard_id": "loan-aging",
+  "title": "Aging Summary (Arrears in Months)",
+  "version": "1.2",
+  "owner": "loan-portfolio-team",
+  "query": "query.sql",
+  "tests": "tests.json",
+
+  "sources": ["m_office", "m_client", "m_loan", "m_loan_arrears_aging", "m_organisation_currency"],
+
+  "parameters": [
+    {"name": "officeId", "meaning": "the chosen office"},
+    {"name": "currencyId", "meaning": "one currency code, or -1 for all currencies"},
+    {"name": "currentUserHierarchy", "meaning": "the office path of the user running the report"}
+  ],
+
+  "layout": {
+    "columns": [
+      {"header": "currency", "type": "text", "meaning": "currency name"},
+      {"header": "Days In Arrears", "type": "text", "meaning": "arrears bucket"},
+      {"header": "No Of Loans", "type": "count", "meaning": "number of active loans in the bucket"},
+      {"header": "Original Principal", "type": "amount", "meaning": "principal disbursed"},
+      {"header": "Original Interest", "type": "amount", "meaning": "interest charged"},
+      {"header": "Principal Paid", "type": "amount", "meaning": "principal repaid"},
+      {"header": "Interest Paid", "type": "amount", "meaning": "interest repaid"},
+      {"header": "Principal Overdue", "type": "amount", "meaning": "principal overdue"},
+      {"header": "Interest Overdue", "type": "amount", "meaning": "interest overdue"},
+      {"header": "Total Overdue", "type": "amount", "meaning": "principal overdue plus interest overdue"}
+    ],
+    "row_key": ["currency", "Days In Arrears"]
+  },
+
+  "data_contracts": [
+    {
+      "field": "m_loan.currency_code",
+      "allowed_values": {"table": "m_organisation_currency", "column": "code"},
+      "on_unknown_value": "exclude_silently"
+    }
+  ],
+
+  "delivery": {"viewer": "deephaven"}
+}

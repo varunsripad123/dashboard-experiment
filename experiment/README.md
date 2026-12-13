@@ -41,5 +41,6 @@ python3 setup/compare2.py generated/v2/run-1.sql    # second data set, 300 loans
 - `expected/` output of the original on the first data set.
 - `generated/` the nine generated queries.
 - `json-first/` follow-up test: a JSON spec as the source, SQL and English generated from it by plain code. See [json-first/README.md](json-first/README.md).
+- `stage1/` the current shape: `query.sql` + `spec.json` + `tests.json` per dashboard, with checks. See [stage1/README.md](stage1/README.md).
 
 All loan data is synthetic.

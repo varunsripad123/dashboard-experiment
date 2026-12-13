@@ -1,5 +1,7 @@
 # JSON-first test
 
+> Superseded by [../stage1](../stage1/README.md), which keeps the logic in SQL. Kept for comparison.
+
 Same report as the rest of this folder (Apache Fineract, "Aging Summary (Arrears in Months)"), built the other
 way round: a JSON spec is the source, and the SQL and the English are produced from it by plain code.
 
