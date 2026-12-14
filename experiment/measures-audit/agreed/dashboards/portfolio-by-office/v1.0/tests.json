@@ -1,0 +1,499 @@
+{
+ "base": {
+  "m_office": [
+   {
+    "id": 1,
+    "name": "Head Office",
+    "hierarchy": "."
+   },
+   {
+    "id": 2,
+    "name": "North Branch",
+    "hierarchy": ".2."
+   }
+  ],
+  "m_currency": [
+   {
+    "code": "USD",
+    "display_symbol": "$"
+   },
+   {
+    "code": "KES",
+    "display_symbol": "KSh"
+   }
+  ],
+  "m_client": [
+   {
+    "id": 1,
+    "office_id": 2,
+    "display_name": "Client 1",
+    "status_enum": 300
+   },
+   {
+    "id": 2,
+    "office_id": 2,
+    "display_name": "Client 2",
+    "status_enum": 300
+   }
+  ],
+  "m_group": [
+   {
+    "id": 1,
+    "office_id": 2,
+    "display_name": "Programme",
+    "hierarchy": ".1."
+   }
+  ]
+ },
+ "tests": [
+  {
+   "case": "amount disbursed is what was paid out, amount approved is what was approved: a loan approved for 2,000 with 1,000 paid out so far",
+   "given": {
+    "m_loan": [
+     {
+      "id": 1,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 2000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 1000
+     }
+    ]
+   },
+   "expect": [
+    {
+     "Office": "North Branch",
+     "Currency": "USD",
+     "Active Loans": 1,
+     "Amount Approved": 2000,
+     "Amount Disbursed": 1000,
+     "Principal Outstanding": 1000
+    }
+   ],
+   "expect_rows": 1
+  },
+  {
+   "case": "only active loans count: closed, written-off, overpaid, approved and pending loans are left out of every number",
+   "given": {
+    "m_loan": [
+     {
+      "id": 1,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 600
+     },
+     {
+      "id": 2,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 600,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 0
+     },
+     {
+      "id": 3,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 601,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 0
+     },
+     {
+      "id": 4,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 700,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 0
+     },
+     {
+      "id": 5,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 200,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": null,
+      "principal_outstanding_derived": null
+     },
+     {
+      "id": 6,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 100,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": null,
+      "principal_outstanding_derived": null
+     }
+    ]
+   },
+   "expect": [
+    {
+     "Office": "North Branch",
+     "Currency": "USD",
+     "Active Loans": 1,
+     "Amount Approved": 1000,
+     "Amount Disbursed": 1000,
+     "Principal Outstanding": 600,
+     "Borrowers": 1
+    }
+   ],
+   "expect_rows": 1
+  },
+  {
+   "case": "a loan paid off today whose arrears row has not been cleared yet is not in arrears",
+   "given": {
+    "m_loan": [
+     {
+      "id": 1,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 600
+     },
+     {
+      "id": 2,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 600,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 0
+     }
+    ],
+    "m_loan_arrears_aging": [
+     {
+      "loan_id": 2,
+      "principal_overdue_derived": 100,
+      "interest_overdue_derived": 0,
+      "fee_charges_overdue_derived": 0,
+      "penalty_charges_overdue_derived": 0,
+      "total_overdue_derived": 100,
+      "overdue_since_date_derived": {
+       "days_ago": 40
+      }
+     }
+    ]
+   },
+   "expect": [
+    {
+     "Office": "North Branch",
+     "Currency": "USD",
+     "Active Loans": 1,
+     "Loans in Arrears": 0,
+     "Principal Overdue": 0,
+     "Overdue Share %": 0,
+     "Balance at Risk (28 days)": 0,
+     "Portfolio at Risk % (28 days)": 0
+    }
+   ],
+   "expect_rows": 1
+  },
+  {
+   "case": "a loan 5 days late is in arrears and its overdue instalment counts in overdue share, but it is not at risk on the 28 day rule",
+   "given": {
+    "m_loan": [
+     {
+      "id": 1,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 600
+     },
+     {
+      "id": 2,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 400
+     }
+    ],
+    "m_loan_arrears_aging": [
+     {
+      "loan_id": 1,
+      "principal_overdue_derived": 150,
+      "interest_overdue_derived": 0,
+      "fee_charges_overdue_derived": 0,
+      "penalty_charges_overdue_derived": 0,
+      "total_overdue_derived": 150,
+      "overdue_since_date_derived": {
+       "days_ago": 5
+      }
+     }
+    ]
+   },
+   "expect": [
+    {
+     "Office": "North Branch",
+     "Currency": "USD",
+     "Loans in Arrears": 1,
+     "Principal Overdue": 150,
+     "Principal Outstanding": 1000,
+     "Overdue Share %": 15,
+     "Balance at Risk (28 days)": 0,
+     "Portfolio at Risk % (28 days)": 0
+    }
+   ]
+  },
+  {
+   "case": "exactly 28 days late is not yet at risk; 29 days late puts the loan's whole balance at risk, not just the overdue instalment",
+   "given": {
+    "m_loan": [
+     {
+      "id": 1,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 600
+     },
+     {
+      "id": 2,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 400
+     },
+     {
+      "id": 3,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 1000
+     }
+    ],
+    "m_loan_arrears_aging": [
+     {
+      "loan_id": 1,
+      "principal_overdue_derived": 100,
+      "interest_overdue_derived": 0,
+      "fee_charges_overdue_derived": 0,
+      "penalty_charges_overdue_derived": 0,
+      "total_overdue_derived": 100,
+      "overdue_since_date_derived": {
+       "days_ago": 28
+      }
+     },
+     {
+      "loan_id": 2,
+      "principal_overdue_derived": 50,
+      "interest_overdue_derived": 0,
+      "fee_charges_overdue_derived": 0,
+      "penalty_charges_overdue_derived": 0,
+      "total_overdue_derived": 50,
+      "overdue_since_date_derived": {
+       "days_ago": 29
+      }
+     }
+    ]
+   },
+   "expect": [
+    {
+     "Office": "North Branch",
+     "Currency": "USD",
+     "Loans in Arrears": 2,
+     "Principal Overdue": 150,
+     "Principal Outstanding": 2000,
+     "Overdue Share %": 7.5,
+     "Balance at Risk (28 days)": 400,
+     "Portfolio at Risk % (28 days)": 20
+    }
+   ]
+  },
+  {
+   "case": "a borrower with two loans is one borrower; a group borrowing in its own name is a borrower too",
+   "given": {
+    "m_loan": [
+     {
+      "id": 1,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 600
+     },
+     {
+      "id": 2,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 600
+     },
+     {
+      "id": 3,
+      "client_id": 2,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 600
+     },
+     {
+      "id": 4,
+      "client_id": null,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 600
+     }
+    ]
+   },
+   "expect": [
+    {
+     "Office": "North Branch",
+     "Currency": "USD",
+     "Active Loans": 4,
+     "Borrowers": 3
+    }
+   ]
+  },
+  {
+   "case": "currencies are never added together: one row per currency",
+   "given": {
+    "m_loan": [
+     {
+      "id": 1,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 600
+     },
+     {
+      "id": 2,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "KES",
+      "loan_status_id": 300,
+      "principal_amount": 90000,
+      "principal_disbursed_derived": 90000,
+      "principal_outstanding_derived": 50000
+     }
+    ]
+   },
+   "expect": [
+    {
+     "Office": "North Branch",
+     "Currency": "USD",
+     "Principal Outstanding": 600,
+     "Amount Disbursed": 1000
+    },
+    {
+     "Office": "North Branch",
+     "Currency": "KES",
+     "Principal Outstanding": 50000,
+     "Amount Disbursed": 90000
+    }
+   ],
+   "expect_rows": 2
+  },
+  {
+   "case": "nothing outstanding: both percentages are blank, not zero and not an error",
+   "given": {
+    "m_loan": [
+     {
+      "id": 1,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 0
+     }
+    ]
+   },
+   "expect": [
+    {
+     "Office": "North Branch",
+     "Currency": "USD",
+     "Principal Outstanding": 0,
+     "Overdue Share %": null,
+     "Portfolio at Risk % (28 days)": null
+    }
+   ]
+  },
+  {
+   "case": "a loan in a currency that is not set up is still shown, and flagged",
+   "given": {
+    "m_loan": [
+     {
+      "id": 1,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "USD",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 600
+     },
+     {
+      "id": 2,
+      "client_id": 1,
+      "group_id": 1,
+      "currency_code": "XXX",
+      "loan_status_id": 300,
+      "principal_amount": 1000,
+      "principal_disbursed_derived": 1000,
+      "principal_outstanding_derived": 600
+     }
+    ]
+   },
+   "expect": [
+    {
+     "Office": "North Branch",
+     "Currency": "XXX",
+     "Active Loans": 1
+    }
+   ],
+   "expect_rows": 2,
+   "expect_flagged": [
+    {
+     "unknown_value": "XXX",
+     "rows_affected": 1
+    }
+   ]
+  }
+ ]
+}

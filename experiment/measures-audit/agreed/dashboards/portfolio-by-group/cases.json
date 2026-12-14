@@ -1,0 +1,12 @@
+{
+ "cases": [
+  {
+   "db": "fin_audit_a",
+   "params": {}
+  },
+  {
+   "db": "fin_audit_b",
+   "params": {}
+  }
+ ]
+}

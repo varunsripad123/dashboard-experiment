@@ -43,6 +43,7 @@ python3 setup/compare2.py generated/v2/run-1.sql    # second data set, 300 loans
 - `json-first/` follow-up test: a JSON spec as the source, SQL and English generated from it by plain code. See [json-first/README.md](json-first/README.md).
 - `stage1/` the current shape: `query.sql` + `spec.json` + `tests.json` per dashboard, with checks and a Deephaven viewer. Two dashboards. See [stage1/README.md](stage1/README.md).
 - `extraction/` test of the step before stage 1: AI pulls the three files out of a non-SQL program from GitHub, three separate times, and the results are compared with each other and with the original program. See [extraction/README.md](extraction/README.md).
+- `measures-audit/` do existing reports agree on the same number? Fineract's 51 built-in reports run unmodified on one made-up loan book, the figures put side by side, then each number written once with tests. See [measures-audit/README.md](measures-audit/README.md).
 - `rill-trial/` trial of Rill (dashboards as SQL and YAML files) on real public data: 949,395 SBA loans. Numbers checked against a plain recomputation and SBA's published totals; small changes, unknown values and deliberate mistakes tested. See [rill-trial/README.md](rill-trial/README.md).
 
 All loan data is synthetic, except in `rill-trial/`, which uses public SBA data that is downloaded, not stored here.

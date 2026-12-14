@@ -1,0 +1,601 @@
+{
+ "source": "https://github.com/apache/fineract",
+ "commit": "7b90ff0d09034946e5427ff4f3156261138edf37",
+ "license": "Apache-2.0",
+ "reports": [
+  {
+   "id": 1,
+   "name": "Client Listing",
+   "category": "Client",
+   "file": "001-client-listing.sql",
+   "description": "Individual Client Report\r\n\r\nLists the small number of defined fields on the client table.  Would expect to copy this \n\nreport and add any 'one to one' additional data for specific tenant needs.\r\n\r\nCan be run for any size MFI but you'd expect it only to be run within a branch for \n\nlarger ones.  Depending on how many columns are displayed, there is probably is a limit of about 20/50k clients returned for html display (export to excel doesn't \n\nhave that client browser/memory impact).",
+   "parameters": [
+    "officeId"
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Client Loans Listing",
+   "category": "Client",
+   "file": "002-client-loans-listing.sql",
+   "description": "Individual Client Report\r\n\r\nPretty \n\nwide report that lists the basic details of client loans.  \r\n\r\nCan be run for any size MFI but you'd expect it only to be run within a branch for larger ones.  \n\nThere is probably is a limit of about 20/50k clients returned for html display (export to excel doesn't have that client browser/memory impact).",
+   "parameters": [
+    "currencyId",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "officeId"
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Loans Awaiting Disbursal",
+   "category": "Loan",
+   "file": "005-loans-awaiting-disbursal.sql",
+   "description": "Individual Client Report",
+   "parameters": [
+    "currencyId",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "officeId"
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Loans Awaiting Disbursal Summary",
+   "category": "Loan",
+   "file": "006-loans-awaiting-disbursal-summary.sql",
+   "description": "Individual Client Report",
+   "parameters": [
+    "currencyId",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "officeId"
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Loans Awaiting Disbursal Summary by Month",
+   "category": "Loan",
+   "file": "007-loans-awaiting-disbursal-summary-by-month.sql",
+   "description": "Individual Client Report",
+   "parameters": [
+    "currencyId",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "officeId"
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Loans Pending Approval",
+   "category": "Loan",
+   "file": "008-loans-pending-approval.sql",
+   "description": "Individual Client Report",
+   "parameters": [
+    "currencyId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "officeId"
+   ]
+  },
+  {
+   "id": 11,
+   "name": "Active Loans - Summary",
+   "category": "Loan",
+   "file": "011-active-loans-summary.sql",
+   "description": null,
+   "parameters": [
+    "currencyId",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "officeId",
+    "parType"
+   ]
+  },
+  {
+   "id": 12,
+   "name": "Active Loans - Details",
+   "category": "Loan",
+   "file": "012-active-loans-details.sql",
+   "description": "Individual Client \n\nReport",
+   "parameters": [
+    "currencyId",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "officeId"
+   ]
+  },
+  {
+   "id": 13,
+   "name": "Obligation Met Loans Details",
+   "category": "Loan",
+   "file": "013-obligation-met-loans-details.sql",
+   "description": "Individual Client \n\nReport",
+   "parameters": [
+    "currencyId",
+    "endDate",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "obligDateType",
+    "officeId",
+    "startDate"
+   ]
+  },
+  {
+   "id": 14,
+   "name": "Obligation Met Loans Summary",
+   "category": "Loan",
+   "file": "014-obligation-met-loans-summary.sql",
+   "description": "Individual Client \n\nReport",
+   "parameters": [
+    "currencyId",
+    "endDate",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "obligDateType",
+    "officeId",
+    "startDate"
+   ]
+  },
+  {
+   "id": 15,
+   "name": "Portfolio at Risk",
+   "category": "Loan",
+   "file": "015-portfolio-at-risk.sql",
+   "description": "Covers all loans.\r\n\r\nFor larger MFIs \u2026 we should add some derived fields on loan (or a 1:1 loan related table like mifos 2.x does)\r\nPrinciple, Interest, Fees, Penalties Outstanding and Overdue (possibly waived and written off too)",
+   "parameters": [
+    "currencyId",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "officeId",
+    "parType"
+   ]
+  },
+  {
+   "id": 16,
+   "name": "Portfolio at Risk by Branch",
+   "category": "Loan",
+   "file": "016-portfolio-at-risk-by-branch.sql",
+   "description": "Covers all loans.\r\n\r\nFor larger MFIs \u2026 we should add some derived fields on loan (or a 1:1 loan related table like mifos 2.x does)\r\nPrinciple, Interest, Fees, Penalties Outstanding and Overdue (possibly waived and written off too)",
+   "parameters": [
+    "currencyId",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "officeId",
+    "parType"
+   ]
+  },
+  {
+   "id": 20,
+   "name": "Funds Disbursed Between Dates Summary",
+   "category": "Fund",
+   "file": "020-funds-disbursed-between-dates-summary.sql",
+   "description": null,
+   "parameters": [
+    "currencyId",
+    "endDate",
+    "fundId",
+    "startDate"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Funds Disbursed Between Dates Summary by Office",
+   "category": "Fund",
+   "file": "021-funds-disbursed-between-dates-summary-by-office.sql",
+   "description": null,
+   "parameters": [
+    "currencyId",
+    "endDate",
+    "fundId",
+    "officeId",
+    "startDate"
+   ]
+  },
+  {
+   "id": 51,
+   "name": "Written-Off Loans",
+   "category": "Loan",
+   "file": "051-written-off-loans.sql",
+   "description": "Individual Lending Report. Written Off Loans",
+   "parameters": [
+    "currencyId",
+    "endDate",
+    "loanProductId",
+    "officeId",
+    "startDate"
+   ]
+  },
+  {
+   "id": 52,
+   "name": "Aging Detail",
+   "category": "Loan",
+   "file": "052-aging-detail.sql",
+   "description": "Loan arrears aging (Weeks)",
+   "parameters": [
+    "officeId"
+   ]
+  },
+  {
+   "id": 53,
+   "name": "Aging Summary (Arrears in Weeks)",
+   "category": "Loan",
+   "file": "053-aging-summary-arrears-in-weeks.sql",
+   "description": "Loan amount in arrears by branch",
+   "parameters": [
+    "currencyId",
+    "officeId"
+   ]
+  },
+  {
+   "id": 54,
+   "name": "Rescheduled Loans",
+   "category": "Loan",
+   "file": "054-rescheduled-loans.sql",
+   "description": "Individual Lending Report. Rescheduled Loans.  The ability to reschedule (or mark that you have rescheduled the loan elsewhere) is a legacy of the older Mifos product.  Needed for migration.",
+   "parameters": [
+    "currencyId",
+    "endDate",
+    "loanProductId",
+    "officeId",
+    "startDate"
+   ]
+  },
+  {
+   "id": 55,
+   "name": "Active Loans Passed Final Maturity",
+   "category": "Loan",
+   "file": "055-active-loans-passed-final-maturity.sql",
+   "description": "Individual Client \n\nReport",
+   "parameters": [
+    "currencyId",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "officeId"
+   ]
+  },
+  {
+   "id": 56,
+   "name": "Active Loans Passed Final Maturity Summary",
+   "category": "Loan",
+   "file": "056-active-loans-passed-final-maturity-summary.sql",
+   "description": null,
+   "parameters": [
+    "currencyId",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "officeId",
+    "parType"
+   ]
+  },
+  {
+   "id": 57,
+   "name": "Active Loans in last installment",
+   "category": "Loan",
+   "file": "057-active-loans-in-last-installment.sql",
+   "description": "Individual Client \n\nReport",
+   "parameters": [
+    "currencyId",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "officeId"
+   ]
+  },
+  {
+   "id": 58,
+   "name": "Active Loans in last installment Summary",
+   "category": "Loan",
+   "file": "058-active-loans-in-last-installment-summary.sql",
+   "description": "Individual Client \n\nReport",
+   "parameters": [
+    "currencyId",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "officeId",
+    "parType"
+   ]
+  },
+  {
+   "id": 59,
+   "name": "Active Loans by Disbursal Period",
+   "category": "Loan",
+   "file": "059-active-loans-by-disbursal-period.sql",
+   "description": "Individual Client \n\nReport",
+   "parameters": [
+    "currencyId",
+    "endDate",
+    "fundId",
+    "loanOfficerId",
+    "loanProductId",
+    "loanPurposeId",
+    "officeId",
+    "startDate"
+   ]
+  },
+  {
+   "id": 61,
+   "name": "Aging Summary (Arrears in Months)",
+   "category": "Loan",
+   "file": "061-aging-summary-arrears-in-months.sql",
+   "description": "Loan amount in arrears by branch",
+   "parameters": [
+    "currencyId",
+    "officeId"
+   ]
+  },
+  {
+   "id": 93,
+   "name": "Expected Payments By Date - Basic",
+   "category": "Loan",
+   "file": "093-expected-payments-by-date-basic.sql",
+   "description": "Test",
+   "parameters": [
+    "endDate",
+    "loanOfficerId",
+    "officeId",
+    "startDate"
+   ]
+  },
+  {
+   "id": 96,
+   "name": "GroupSummaryCounts",
+   "category": null,
+   "file": "096-groupsummarycounts.sql",
+   "description": "Utility query for getting group summary count details for a group_id",
+   "parameters": []
+  },
+  {
+   "id": 97,
+   "name": "GroupSummaryAmounts",
+   "category": null,
+   "file": "097-groupsummaryamounts.sql",
+   "description": "Utility query for getting group summary currency amount details for a group_id",
+   "parameters": []
+  },
+  {
+   "id": 106,
+   "name": "TxnRunningBalances",
+   "category": "Transaction",
+   "file": "106-txnrunningbalances.sql",
+   "description": "Running Balance Txn report for Individual Lending.\nSuitable for small MFI's.  Larger could use it using the branch or other parameters.\nBasically, suck it and see if its quick enough for you out-of-te box or whether it needs performance work in your situation.\n",
+   "parameters": [
+    "endDate",
+    "loanOfficerId",
+    "officeId",
+    "startDate"
+   ]
+  },
+  {
+   "id": 107,
+   "name": "FieldAgentStats",
+   "category": "Quipo",
+   "file": "107-fieldagentstats.sql",
+   "description": "Field Agent Statistics",
+   "parameters": []
+  },
+  {
+   "id": 108,
+   "name": "FieldAgentPrograms",
+   "category": "Quipo",
+   "file": "108-fieldagentprograms.sql",
+   "description": "List of Field Agent Programs",
+   "parameters": []
+  },
+  {
+   "id": 109,
+   "name": "ProgramDetails",
+   "category": "Quipo",
+   "file": "109-programdetails.sql",
+   "description": "List of Loans in a Program",
+   "parameters": []
+  },
+  {
+   "id": 110,
+   "name": "ChildrenStaffList",
+   "category": "Quipo",
+   "file": "110-childrenstafflist.sql",
+   "description": "Get Next Level Down Staff",
+   "parameters": []
+  },
+  {
+   "id": 111,
+   "name": "CoordinatorStats",
+   "category": "Quipo",
+   "file": "111-coordinatorstats.sql",
+   "description": "Coordinator Statistics",
+   "parameters": []
+  },
+  {
+   "id": 112,
+   "name": "BranchManagerStats",
+   "category": "Quipo",
+   "file": "112-branchmanagerstats.sql",
+   "description": "Branch Manager Statistics",
+   "parameters": []
+  },
+  {
+   "id": 113,
+   "name": "ProgramDirectorStats",
+   "category": "Quipo",
+   "file": "113-programdirectorstats.sql",
+   "description": "Program DirectorStatistics",
+   "parameters": []
+  },
+  {
+   "id": 114,
+   "name": "ProgramStats",
+   "category": "Quipo",
+   "file": "114-programstats.sql",
+   "description": "Program Statistics",
+   "parameters": []
+  },
+  {
+   "id": 115,
+   "name": "ClientSummary ",
+   "category": null,
+   "file": "115-clientsummary.sql",
+   "description": "Utility query for getting the client summary details",
+   "parameters": []
+  },
+  {
+   "id": 116,
+   "name": "LoanCyclePerProduct",
+   "category": null,
+   "file": "116-loancycleperproduct.sql",
+   "description": "Utility query for getting the client loan cycle details",
+   "parameters": []
+  },
+  {
+   "id": 117,
+   "name": "GroupSavingSummary",
+   "category": null,
+   "file": "117-groupsavingsummary.sql",
+   "description": "Utility query for getting group or center saving summary details for a group_id",
+   "parameters": []
+  },
+  {
+   "id": 148,
+   "name": "GroupNamesByStaff",
+   "category": null,
+   "file": "148-groupnamesbystaff.sql",
+   "description": null,
+   "parameters": []
+  },
+  {
+   "id": 149,
+   "name": "ClientTrendsByDay",
+   "category": "Client",
+   "file": "149-clienttrendsbyday.sql",
+   "description": "Retrieves the number of clients joined in last 12 days",
+   "parameters": [
+    "officeId"
+   ]
+  },
+  {
+   "id": 150,
+   "name": "ClientTrendsByWeek",
+   "category": "Client",
+   "file": "150-clienttrendsbyweek.sql",
+   "description": null,
+   "parameters": [
+    "officeId"
+   ]
+  },
+  {
+   "id": 151,
+   "name": "ClientTrendsByMonth",
+   "category": "Client",
+   "file": "151-clienttrendsbymonth.sql",
+   "description": null,
+   "parameters": [
+    "officeId"
+   ]
+  },
+  {
+   "id": 152,
+   "name": "LoanTrendsByDay",
+   "category": "Loan",
+   "file": "152-loantrendsbyday.sql",
+   "description": "Retrieves Number of loans disbursed for last 12 days",
+   "parameters": [
+    "officeId"
+   ]
+  },
+  {
+   "id": 153,
+   "name": "LoanTrendsByWeek",
+   "category": "Loan",
+   "file": "153-loantrendsbyweek.sql",
+   "description": null,
+   "parameters": [
+    "officeId"
+   ]
+  },
+  {
+   "id": 154,
+   "name": "LoanTrendsByMonth",
+   "category": "Loan",
+   "file": "154-loantrendsbymonth.sql",
+   "description": null,
+   "parameters": [
+    "officeId"
+   ]
+  },
+  {
+   "id": 155,
+   "name": "Demand Vs Collection",
+   "category": "Loan",
+   "file": "155-demand-vs-collection.sql",
+   "description": "Demand Vs Collection",
+   "parameters": [
+    "officeId"
+   ]
+  },
+  {
+   "id": 156,
+   "name": "Disbursal Vs Awaitingdisbursal",
+   "category": "Loan",
+   "file": "156-disbursal-vs-awaitingdisbursal.sql",
+   "description": "Disbursal_Vs_Awaitingdisbursal",
+   "parameters": [
+    "officeId"
+   ]
+  },
+  {
+   "id": 165,
+   "name": "Savings Accounts Dormancy Report",
+   "category": "Savings",
+   "file": "165-savings-accounts-dormancy-report.sql",
+   "description": null,
+   "parameters": [
+    "officeId",
+    "subStatus"
+   ]
+  },
+  {
+   "id": 188,
+   "name": "ReportCategoryList",
+   "category": "(NULL)",
+   "file": "188-reportcategorylist.sql",
+   "description": "(NULL)",
+   "parameters": []
+  },
+  {
+   "id": 189,
+   "name": "FullReportList",
+   "category": "(NULL)",
+   "file": "189-fullreportlist.sql",
+   "description": "(NULL)",
+   "parameters": []
+  }
+ ]
+}

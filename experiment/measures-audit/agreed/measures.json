@@ -1,0 +1,79 @@
+{
+ "about": "The numbers Fineract's reports disagree on, each written once. A dashboard uses one by writing {{name}} in its query.sql. Written against two aliases: l = m_loan (one row per active loan), a = m_loan_arrears_aging left-joined on the loan. The two meanings of 'portfolio at risk' found in the reports are kept as two measures with different names.",
+ "aliases": {
+  "l": "m_loan",
+  "a": "m_loan_arrears_aging"
+ },
+ "measures": [
+  {
+   "name": "active_loans",
+   "header": "Active Loans",
+   "type": "count",
+   "meaning": "Loans with status active",
+   "sql": "COUNT(*)"
+  },
+  {
+   "name": "borrowers",
+   "header": "Borrowers",
+   "type": "count",
+   "meaning": "Clients, or groups borrowing in their own name, with at least one active loan. Each counted once",
+   "sql": "COUNT(DISTINCT COALESCE(CONCAT('c', l.client_id), CONCAT('g', l.group_id)))"
+  },
+  {
+   "name": "amount_approved",
+   "header": "Amount Approved",
+   "type": "amount",
+   "meaning": "Principal approved on active loans, whether or not it has been paid out yet",
+   "sql": "COALESCE(SUM(l.principal_amount), 0)"
+  },
+  {
+   "name": "amount_disbursed",
+   "header": "Amount Disbursed",
+   "type": "amount",
+   "meaning": "Principal actually paid out on active loans",
+   "sql": "COALESCE(SUM(l.principal_disbursed_derived), 0)"
+  },
+  {
+   "name": "principal_outstanding",
+   "header": "Principal Outstanding",
+   "type": "amount",
+   "meaning": "Principal paid out and not yet repaid or written off",
+   "sql": "COALESCE(SUM(l.principal_outstanding_derived), 0)"
+  },
+  {
+   "name": "loans_in_arrears",
+   "header": "Loans in Arrears",
+   "type": "count",
+   "meaning": "Active loans with any instalment past its due date and unpaid",
+   "sql": "COUNT(a.loan_id)"
+  },
+  {
+   "name": "principal_overdue",
+   "header": "Principal Overdue",
+   "type": "amount",
+   "meaning": "Principal of instalments past their due date and unpaid",
+   "sql": "COALESCE(SUM(a.principal_overdue_derived), 0)"
+  },
+  {
+   "name": "overdue_share",
+   "header": "Overdue Share %",
+   "type": "amount",
+   "meaning": "Principal overdue as a percentage of principal outstanding. (Fineract's 'Portfolio at Risk' report calls this portfolio at risk)",
+   "sql": "100e0 * {{principal_overdue}} / NULLIF({{principal_outstanding}}, 0)"
+  },
+  {
+   "name": "balance_at_risk_28",
+   "header": "Balance at Risk (28 days)",
+   "type": "amount",
+   "meaning": "Whole outstanding principal of loans more than 28 days late",
+   "sql": "COALESCE(SUM(IF(DATEDIFF(CURDATE(), a.overdue_since_date_derived) > 28, l.principal_outstanding_derived, 0)), 0)"
+  },
+  {
+   "name": "par_28",
+   "header": "Portfolio at Risk % (28 days)",
+   "type": "amount",
+   "meaning": "Balance at risk (28 days) as a percentage of principal outstanding. (Fineract's ProgramStats report calls this portfolio at risk)",
+   "sql": "100e0 * {{balance_at_risk_28}} / NULLIF({{principal_outstanding}}, 0)"
+  }
+ ]
+}

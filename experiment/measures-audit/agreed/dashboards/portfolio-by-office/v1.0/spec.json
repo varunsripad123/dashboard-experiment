@@ -1,0 +1,111 @@
+{
+ "dashboard_id": "portfolio-by-office",
+ "title": "Loan portfolio by office",
+ "version": "1.0",
+ "owner": "experiment",
+ "query": "query.sql",
+ "tests": "tests.json",
+ "measures": [
+  "active_loans",
+  "borrowers",
+  "amount_approved",
+  "amount_disbursed",
+  "principal_outstanding",
+  "loans_in_arrears",
+  "principal_overdue",
+  "overdue_share",
+  "balance_at_risk_28",
+  "par_28"
+ ],
+ "sources": [
+  "m_loan",
+  "m_client",
+  "m_group",
+  "m_office",
+  "m_loan_arrears_aging"
+ ],
+ "parameters": [],
+ "layout": {
+  "columns": [
+   {
+    "header": "Office",
+    "type": "text",
+    "meaning": "Office the borrower belongs to"
+   },
+   {
+    "header": "Currency",
+    "type": "text",
+    "meaning": "Currency of the loan. Amounts in different currencies are never added together"
+   },
+   {
+    "header": "Active Loans",
+    "type": "count",
+    "meaning": "Loans with status active"
+   },
+   {
+    "header": "Borrowers",
+    "type": "count",
+    "meaning": "Clients, or groups borrowing in their own name, with at least one active loan. Each counted once"
+   },
+   {
+    "header": "Amount Approved",
+    "type": "amount",
+    "meaning": "Principal approved on active loans, whether or not it has been paid out yet"
+   },
+   {
+    "header": "Amount Disbursed",
+    "type": "amount",
+    "meaning": "Principal actually paid out on active loans"
+   },
+   {
+    "header": "Principal Outstanding",
+    "type": "amount",
+    "meaning": "Principal paid out and not yet repaid or written off"
+   },
+   {
+    "header": "Loans in Arrears",
+    "type": "count",
+    "meaning": "Active loans with any instalment past its due date and unpaid"
+   },
+   {
+    "header": "Principal Overdue",
+    "type": "amount",
+    "meaning": "Principal of instalments past their due date and unpaid"
+   },
+   {
+    "header": "Overdue Share %",
+    "type": "amount",
+    "meaning": "Principal overdue as a percentage of principal outstanding. (Fineract's 'Portfolio at Risk' report calls this portfolio at risk)"
+   },
+   {
+    "header": "Balance at Risk (28 days)",
+    "type": "amount",
+    "meaning": "Whole outstanding principal of loans more than 28 days late"
+   },
+   {
+    "header": "Portfolio at Risk % (28 days)",
+    "type": "amount",
+    "meaning": "Balance at risk (28 days) as a percentage of principal outstanding. (Fineract's ProgramStats report calls this portfolio at risk)"
+   }
+  ],
+  "row_key": [
+   "Office",
+   "Currency"
+  ]
+ },
+ "data_contracts": [
+  {
+   "field": "m_loan.currency_code",
+   "allowed_values": {
+    "table": "m_currency",
+    "column": "code"
+   },
+   "on_unknown_value": "show_and_flag"
+  }
+ ],
+ "delivery": {
+  "viewer": "deephaven",
+  "database": "fin_audit_b",
+  "defaults": {}
+ }
+}

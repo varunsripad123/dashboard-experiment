@@ -1,0 +1,242 @@
+[
+ {
+  "slip_in_one_report": false,
+  "number": "Portfolio at risk %, US dollar loans",
+  "readings": [
+   {
+    "report": "Portfolio at Risk",
+    "column": "Portfolio at Risk %",
+    "value": 11.18
+   },
+   {
+    "report": "ProgramStats",
+    "column": "portfolioAtRiskPC",
+    "value": 16.31
+   }
+  ],
+  "different_values": 2,
+  "because": [
+   {
+    "text": "the first is overdue instalments / outstanding principal",
+    "adds_up": true
+   },
+   {
+    "text": "the second is the whole balance of loans more than 28 days late / outstanding principal",
+    "adds_up": true
+   }
+  ]
+ },
+ {
+  "slip_in_one_report": false,
+  "number": "Amount disbursed, US dollar loans",
+  "readings": [
+   {
+    "report": "Active Loans - Summary",
+    "column": "Total Loans Disbursed",
+    "value": 643000.0
+   },
+   {
+    "report": "ProgramStats",
+    "column": "disbursedAmount",
+    "value": 643000.0
+   },
+   {
+    "report": "GroupSummaryAmounts",
+    "column": "totalDisbursedAmount",
+    "value": 883000.0
+   },
+   {
+    "report": "Funds Disbursed Between Dates Summary (all dates)",
+    "column": "disbursed_amount",
+    "value": 914500.0
+   }
+  ],
+  "different_values": 3,
+  "because": [
+   {
+    "text": "GroupSummaryAmounts also counts loans that are closed, written off or overpaid",
+    "adds_up": true
+   },
+   {
+    "text": "Funds Disbursed adds up the amount approved, not the amount paid out; the gap is the part of part-disbursed loans not yet paid out",
+    "adds_up": true
+   }
+  ]
+ },
+ {
+  "slip_in_one_report": false,
+  "number": "Number of loans in arrears, all currencies",
+  "readings": [
+   {
+    "report": "Active Loans - Summary",
+    "column": "No. of Loans in Arrears",
+    "value": 84.0
+   },
+   {
+    "report": "Aging Detail",
+    "column": "rows listed",
+    "value": 84.0
+   },
+   {
+    "report": "Aging Summary (Arrears in Months)",
+    "column": "No Of Loans, all bands but On Schedule",
+    "value": 84.0
+   },
+   {
+    "report": "GroupSummaryCounts",
+    "column": "overdueLoans",
+    "value": 84.0
+   },
+   {
+    "report": "GroupSummaryAmounts",
+    "column": "overdueLoans",
+    "value": 84.0
+   }
+  ],
+  "different_values": 1,
+  "because": [
+   {
+    "text": "the office reports leave out loans made to a group with no client",
+    "adds_up": true
+   },
+   {
+    "text": "the group reports leave out loans made to a client with no group",
+    "adds_up": true
+   },
+   {
+    "text": "GroupSummaryAmounts does not check the loan is still active, so it counts loans paid off today whose arrears row is not cleared yet",
+    "adds_up": true
+   }
+  ]
+ },
+ {
+  "slip_in_one_report": false,
+  "number": "Loans in the '1 week in arrears' band, all currencies",
+  "readings": [
+   {
+    "report": "Aging Detail",
+    "column": "Weeks In Arrears Band = 1",
+    "value": 4.0
+   },
+   {
+    "report": "Aging Summary (Arrears in Weeks)",
+    "column": "Weeks In Arrears (Up To) = 1",
+    "value": 18.0
+   }
+  ],
+  "different_values": 2,
+  "because": [
+   {
+    "text": "Aging Detail puts loans 1 to 6 days late in a '<1' band and only day 7 in band 1; the summary puts days 1 to 7 in band 1",
+    "adds_up": true
+   }
+  ]
+ },
+ {
+  "slip_in_one_report": false,
+  "number": "Active clients, all currencies",
+  "readings": [
+   {
+    "report": "GroupSummaryCounts",
+    "column": "activeClients",
+    "value": 150.0
+   },
+   {
+    "report": "GroupSummaryCounts",
+    "column": "activeBorrowers",
+    "value": 122.0
+   },
+   {
+    "report": "ProgramStats",
+    "column": "activeClients, added over its currency rows",
+    "value": 159.0
+   },
+   {
+    "report": "Active Loans - Summary",
+    "column": "No. of Clients, added over its rows",
+    "value": 159.0
+   }
+  ],
+  "different_values": 3,
+  "because": [
+   {
+    "text": "GroupSummaryCounts counts every client marked active; the gap to its own borrowers figure is active clients with no active loan",
+    "adds_up": true
+   },
+   {
+    "text": "ProgramStats counts borrowers once per currency, so a client with loans in two currencies is counted twice when its rows are added",
+    "adds_up": true
+   }
+  ]
+ },
+ {
+  "slip_in_one_report": false,
+  "number": "Principal outstanding",
+  "readings": [
+   {
+    "report": "Active Loans - Summary",
+    "column": "Principal Outstanding, $ rows",
+    "value": 319880.07
+   },
+   {
+    "report": "Portfolio at Risk",
+    "column": "Principal Outstanding, $ row",
+    "value": 319880.07
+   },
+   {
+    "report": "ProgramStats",
+    "column": "loanOutstandingAmount, $ row",
+    "value": 319880.07
+   },
+   {
+    "report": "GroupSummaryAmounts",
+    "column": "totalLoanOutstandingAmount, $ row",
+    "value": 319880.07
+   },
+   {
+    "report": "TxnRunningBalances (all dates)",
+    "column": "Outstanding Principal, last line",
+    "value": 10029674.08
+   }
+  ],
+  "different_values": 2,
+  "because": [
+   {
+    "text": "TxnRunningBalances keeps one running total and never looks at the currency: its figure is the dollar balance plus the shilling balance",
+    "adds_up": true
+   }
+  ]
+ },
+ {
+  "slip_in_one_report": true,
+  "number": "Amount paid today (Demand Vs Collection)",
+  "readings": [
+   {
+    "report": "Demand Vs Collection",
+    "column": "AmountPaid",
+    "value": -4967.05
+   }
+  ],
+  "different_values": 1,
+  "because": [
+   {
+    "text": "the formula takes written-off amounts away from what was paid, so instalments of written-off loans that fall due today make it negative",
+    "adds_up": true
+   }
+  ]
+ },
+ {
+  "slip_in_one_report": true,
+  "number": "Portfolio at risk type 4 denominator",
+  "copies": [
+   "011-active-loans-summary.sql",
+   "015-portfolio-at-risk.sql",
+   "016-portfolio-at-risk-by-branch.sql",
+   "056-active-loans-passed-final-maturity-summary.sql",
+   "058-active-loans-in-last-installment-summary.sql"
+  ],
+  "readings": [],
+  "different_values": 0,
+  "because": []
+ }
+]
