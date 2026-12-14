@@ -54,7 +54,7 @@ def run(sql_file, params, db):
     for k, v in params.items():
         sql = sql.replace("${" + k + "}", str(v))
     p = subprocess.run(["docker", "exec", "-i", "fineract-exp", "mariadb", "-uroot", "-pexp", "--batch", db],
-                       input=FIXED_NOW + sql + ";\n", capture_output=True, text=True)
+                       input=FIXED_NOW + os.environ.get("DASH_SESSION_SQL", "") + sql + ";\n", capture_output=True, text=True)   # DASH_SESSION_SQL: session settings a legacy database needs
     if p.returncode != 0:
         sys.exit(f"query failed: {p.stderr.strip()}")
     lines = [l.split("\t") for l in p.stdout.strip("\n").split("\n")] if p.stdout.strip() else []
