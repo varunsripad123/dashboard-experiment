@@ -1,0 +1,100 @@
+{
+ "dashboard_id": "sba-by-state",
+ "title": "SBA 7(a) loans by state",
+ "version": "1.0",
+ "owner": "experiment",
+ "query": "query.sql",
+ "tests": "tests.json",
+ "measures": [
+  "loans",
+  "gross_approved",
+  "sba_guaranteed",
+  "disbursed_loans",
+  "charged_off_loans",
+  "charge_off_amount",
+  "charge_off_rate"
+ ],
+ "sources": [
+  "sba_7a_loans",
+  "sba_loan_status"
+ ],
+ "parameters": [
+  {
+   "name": "fromFiscalYear",
+   "meaning": "First approval fiscal year to include"
+  },
+  {
+   "name": "toFiscalYear",
+   "meaning": "Last approval fiscal year to include"
+  }
+ ],
+ "layout": {
+  "columns": [
+   {
+    "header": "State",
+    "type": "text",
+    "meaning": "State of the project the loan funds"
+   },
+   {
+    "header": "Loans Approved",
+    "type": "count",
+    "meaning": "Number of loans approved"
+   },
+   {
+    "header": "Amount Approved",
+    "type": "amount",
+    "meaning": "Total loan amount approved, in dollars"
+   },
+   {
+    "header": "Amount Guaranteed",
+    "type": "amount",
+    "meaning": "Part of the approved amount that SBA guarantees"
+   },
+   {
+    "header": "Loans Disbursed",
+    "type": "count",
+    "meaning": "Paid in full, charged off, or still open"
+   },
+   {
+    "header": "Loans Charged Off",
+    "type": "count",
+    "meaning": "Loans with status CHGOFF"
+   },
+   {
+    "header": "Amount Charged Off",
+    "type": "amount",
+    "meaning": "Total balance charged off"
+   },
+   {
+    "header": "Charge-off Rate %",
+    "type": "amount",
+    "meaning": "Loans charged off as a percentage of loans disbursed"
+   }
+  ],
+  "row_key": [
+   "State"
+  ]
+ },
+ "data_contracts": [
+  {
+   "field": "sba_7a_loans.loan_status",
+   "allowed_values": {
+    "table": "sba_loan_status",
+    "column": "code"
+   },
+   "on_unknown_value": "show_and_flag"
+  }
+ ],
+ "delivery": {
+  "viewer": "deephaven",
+  "database": "sba",
+  "defaults": {
+   "fromFiscalYear": "2010",
+   "toFiscalYear": "2026"
+  },
+  "chart": {
+   "by": "State",
+   "show": "Loans Approved"
+  }
+ }
+}

@@ -11,6 +11,7 @@ docker exec -i fineract-exp mariadb -uroot -pexp <<'SQL'
 CREATE USER IF NOT EXISTS 'viewer'@'%' IDENTIFIED BY 'viewer';
 GRANT SELECT ON fineract_exp.* TO 'viewer'@'%';
 GRANT SELECT ON fineract_exp2.* TO 'viewer'@'%';
+GRANT SELECT ON sba.* TO 'viewer'@'%';
 SET GLOBAL init_connect = "SET timestamp = UNIX_TIMESTAMP('2026-12-01 12:00:00')";
 SQL
 docker rm -f dh-viewer >/dev/null 2>&1 || true

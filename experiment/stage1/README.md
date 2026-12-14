@@ -152,3 +152,75 @@ python3 dash.py regress dashboards/portfolio-at-risk/v1.0 dashboards/portfolio-a
 ```
 
 To see them in Deephaven: [viewer/README.md](viewer/README.md).
+
+## Two ideas taken from Rill, added on top
+
+After trying Rill on real data ([../rill-trial](../rill-trial/README.md)), two things it does well were added
+here, keeping the tests and contracts as they are. Shown on the same public SBA loan data (949,395 loans).
+
+![The SBA by-state dashboard in Deephaven, built from its spec](viewer/sba_by_state.jpg)
+
+### 1. A measure is written once
+
+`measures.json` holds each measure once: name, column header, type, meaning, SQL. A dashboard uses one by
+writing `{{name}}` in its `query.sql`; plain text substitution puts the SQL in before the query runs. A measure
+can be built from other measures (`charge_off_rate` is `{{charged_off_loans}}` over `{{disbursed_loans}}`).
+
+Two dashboards use the same seven measures: `sba-by-year` and `sba-by-state`. Each query is 14 lines.
+
+The static checks now also refuse:
+
+- a `{{name}}` that is not in `measures.json`, or not listed in the spec;
+- a column that carries a shared measure's header but is produced by the dashboard's own formula;
+- a shared measure shown under a different header or type.
+
+`python3 dash.py impact <edited measures file>` says what a change to a measure would do before it is made.
+Example, rounding the charge-off rate to one decimal (one line changed in one file):
+
+| Dashboard | Result |
+|---|---|
+| loan-aging, portfolio-at-risk | not affected |
+| sba-by-state | 277 cells change, all in "Charge-off Rate %"; 1,955 identical; 13 of 13 tests still pass |
+| sba-by-year | 36 cells change, all in "Charge-off Rate %"; 252 identical; 12 of 12 tests still pass |
+
+### 2. The screen builds itself from the spec
+
+`viewer/adapter.py` (141 lines, shared by every dashboard) now builds the whole screen from `spec.json`:
+the input form from `parameters`, column names and number formats from `layout`, a chart from
+`delivery.chart` with a selector for which column to plot, a filter row on the table, the column meanings
+underneath, and the warning banner from `data_contracts`. There is no viewer code per dashboard: the two SBA
+screens appeared when their folders were added.
+
+It is still far short of Rill's viewer: no drill-down, no pivot, no time comparison.
+
+### Checks on the SBA dashboards
+
+| Check | Result |
+|---|---|
+| Tests (made-up rows, expected output) | 12 of 12 and 13 of 13 |
+| Every value against a plain Python recomputation from the raw files | 525 of 525 |
+| Yearly loan counts and dollars against SBA's published table, 2010 to 2025 | 32 of 32 to the cent |
+| Shown in Deephaven equals the direct query | 12 of 12 cases (2,520 cells) |
+| The seven mistakes planted in the Rill trial, planted here | 7 of 7 caught by the tests or the query failing, before anything is shown (Rill reported 1 of 7) |
+| Extra: a dashboard writes its own formula for a shared measure | caught by the static check |
+
+Limits of this comparison:
+
+- The same person wrote the tests and chose the mistakes, in both trials. The tests were written after the
+  mistakes were known, so 7 of 7 shows the mechanism works, not that the tests would catch a mistake nobody
+  thought of.
+- Two of the seven had to be restated, because here the status table is data and the loading is a script:
+  "cancelled counted as disbursed" was planted in the measure, and "one file not read" as a filter in the query.
+  A wrong row in the status table itself, or a failed load, would not be caught by these tests.
+- Shared measures are text substitution with a naming convention (the query must use the aliases `l` and `s`).
+  It is not a semantic layer; it does not work out joins or grain.
+- One data set, two dashboards.
+
+```bash
+../rill-trial/download_data.sh && ../setup/load_sba.sh   # public data into the test database
+python3 dash.py check dashboards/sba-by-year/v1.0
+python3 sba_check.py numbers
+python3 sba_check.py mistakes
+python3 dash.py impact examples/measures_rate_rounded.json
+viewer/start_viewer.sh && python3 viewer/verify.py
+```

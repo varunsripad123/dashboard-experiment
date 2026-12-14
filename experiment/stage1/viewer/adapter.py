@@ -1,14 +1,32 @@
 """Viewer adapter: runs inside Deephaven. For every dashboard folder it reads spec.json and query.sql,
 runs the query as the read-only viewer user, and publishes the result as a Deephaven table.
-It adds no logic: the numbers are whatever query.sql returns."""
+It adds no logic: the numbers are whatever query.sql returns.
+The screen is built from spec.json alone: inputs from `parameters`, column names and number formats from `layout`,
+a chart from `delivery.chart`, a warning from `data_contracts`. No per-dashboard viewer code."""
 import json, os, re
 import connectorx as cx
 import pyarrow as pa
 from deephaven import arrow as dharrow
 from deephaven import ui
+import deephaven.plot.express as dx
 
 DASHBOARDS = os.environ.get("DASHBOARDS_DIR", "/dashboards")
 DB_URL = os.environ["DASH_DB_URL"]
+MEASURES = os.path.join(os.path.dirname(DASHBOARDS.rstrip("/")), "measures.json")
+
+
+def _expand(sql, depth=0):
+    """Replaces every {{name}} with the shared measure's SQL (same rule as dash.py)."""
+    ms = {m["name"]: m for m in json.load(open(MEASURES))["measures"]} if os.path.exists(MEASURES) else {}
+    out = re.sub(r"\{\{(\w+)\}\}", lambda m: "(" + ms[m.group(1)]["sql"] + ")", sql)
+    if "{{" in out and depth > 5: raise ValueError("measures refer to each other in a loop")
+    return _expand(out, depth + 1) if "{{" in out else out
+
+
+def _url(spec):
+    """The dashboard's own database when the spec names one, else the default."""
+    db = spec["delivery"].get("database")
+    return DB_URL if not db else DB_URL.rsplit("/", 1)[0] + "/" + db
 
 
 def _name(header):
@@ -27,7 +45,7 @@ def _query(url, sql, names=None):
 def _load(folder, **params):
     """Runs the dashboard's query. Returns (report, data-quality rows or None) as Arrow tables."""
     spec = json.load(open(os.path.join(folder, "spec.json")))
-    sql = open(os.path.join(folder, spec["query"])).read()
+    sql = _expand(open(os.path.join(folder, spec["query"])).read())
     values = {**spec["delivery"].get("defaults", {}), **{k: str(v) for k, v in params.items()}}
     for p in spec["parameters"]:
         v = values.get(p["name"])
@@ -35,7 +53,7 @@ def _load(folder, **params):
             raise ValueError(f"{spec['dashboard_id']}: input {p['name']} is missing or not allowed: {v!r}")
         sql = sql.replace("${" + p["name"] + "}", v)
     want = [c["header"] for c in spec["layout"]["columns"]]
-    data, got = _query(DB_URL, sql, [_name(h) for h in want])
+    data, got = _query(_url(spec), sql, [_name(h) for h in want])
     if got != want:
         raise ValueError(f"{spec['dashboard_id']}: query returned {got}, spec layout says {want}")
     quality = None
@@ -45,10 +63,14 @@ def _load(folder, **params):
         for c in flagged:
             table, col = c["field"].split(".")
             a = c["allowed_values"]
-            parts.append(f"SELECT '{c['field']}' AS field, t.{col} AS unknown_value, COUNT(*) AS rows_affected, "
-                         f"'{c['on_unknown_value']}' AS handling FROM {table} t LEFT JOIN {a['table']} a "
-                         f"ON a.{a['column']} = t.{col} WHERE a.{a['column']} IS NULL GROUP BY t.{col}")
-        quality = _query(DB_URL, " UNION ALL ".join(parts))[0]
+            head = (f"SELECT '{c['field']}' AS field, t.{col} AS unknown_value, COUNT(*) AS rows_affected, "
+                    f"'{c['on_unknown_value']}' AS handling FROM {table} t ")
+            if "values" in a:
+                listed = ", ".join("'" + v.replace("'", "''") + "'" for v in a["values"])
+                parts.append(head + f"WHERE t.{col} IS NOT NULL AND BINARY t.{col} NOT IN ({listed}) GROUP BY t.{col}")
+            else:
+                parts.append(head + f"LEFT JOIN {a['table']} a ON a.{a['column']} = t.{col} WHERE a.{a['column']} IS NULL GROUP BY t.{col}")
+        quality = _query(_url(spec), " UNION ALL ".join(parts))[0]
     return data, quality
 
 
@@ -73,6 +95,10 @@ def dashboard_view(folder):
             return None, [], str(e)
 
     report, unknown, error = ui.use_memo(load, [applied])
+    cols, key = spec["layout"]["columns"], spec["layout"]["row_key"]
+    numeric = [c["header"] for c in cols if c["type"] in ("count", "amount") and c["header"] not in key]
+    chart = spec["delivery"].get("chart")
+    shown, set_shown = ui.use_state(chart["show"] if chart else None)
     inputs = [ui.picker(*p["allowed"], label=p["name"], description=p["meaning"], name=p["name"],
                         default_selected_key=defaults[p["name"]]) if "allowed" in p else
               ui.text_field(label=p["name"], description=p["meaning"], name=p["name"],
@@ -87,7 +113,16 @@ def dashboard_view(folder):
         text = "; ".join(f"{u['field']} = {u['unknown_value']} ({u['rows_affected']} rows, {u['handling']})" for u in unknown)
         parts.append(ui.inline_alert(ui.heading("Data quality: values outside the data contract"), ui.content(text), variant="notice"))
     if report is not None:
-        parts.append(ui.table(report))
+        if chart and shown in numeric:   # which column to chart is the viewer's choice; the numbers are the table's
+            parts.append(ui.flex(ui.picker(*numeric, label="Chart", selected_key=shown, on_change=set_shown), direction="row"))
+            parts.append(ui.view(dx.bar(report, x=_name(chart["by"]), y=_name(shown), title=f"{shown} by {chart['by']}",
+                                         labels={_name(c["header"]): c["header"] for c in cols}), height="size-4600"))
+        formats = [ui.TableFormat(cols=_name(c["header"]), value="#,##0" if c["type"] == "count" else "#,##0.00")
+                   for c in cols if c["header"] in numeric]
+        formats += [ui.TableFormat(cols=_name(c["header"]), value="0") for c in cols if c["type"] == "count" and c["header"] in key]
+        parts.append(ui.table(report, format_=formats, show_quick_filters=True,
+                              column_display_names={_name(c["header"]): c["header"] for c in cols}))
+        parts.append(ui.text("Columns: " + "  |  ".join(f"{c['header']}: {c['meaning']}" for c in cols)))
     return ui.flex(*parts, direction="column", gap="size-200")
 
 

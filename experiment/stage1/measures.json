@@ -1,0 +1,58 @@
+{
+ "about": "Measures written once. A dashboard uses one by writing {{name}} in its query.sql. They are written against two aliases: l = sba_7a_loans (one row per loan), s = sba_loan_status joined on the loan's status code.",
+ "aliases": {
+  "l": "sba_7a_loans",
+  "s": "sba_loan_status"
+ },
+ "measures": [
+  {
+   "name": "loans",
+   "header": "Loans Approved",
+   "type": "count",
+   "meaning": "Number of loans approved",
+   "sql": "COUNT(*)"
+  },
+  {
+   "name": "gross_approved",
+   "header": "Amount Approved",
+   "type": "amount",
+   "meaning": "Total loan amount approved, in dollars",
+   "sql": "SUM(l.gross_approval)"
+  },
+  {
+   "name": "sba_guaranteed",
+   "header": "Amount Guaranteed",
+   "type": "amount",
+   "meaning": "Part of the approved amount that SBA guarantees, in dollars",
+   "sql": "SUM(l.sba_guaranteed)"
+  },
+  {
+   "name": "disbursed_loans",
+   "header": "Loans Disbursed",
+   "type": "count",
+   "meaning": "Loans whose status is marked as disbursed in the status table: paid in full, charged off, or still open",
+   "sql": "COALESCE(SUM(s.is_disbursed), 0)"
+  },
+  {
+   "name": "charged_off_loans",
+   "header": "Loans Charged Off",
+   "type": "count",
+   "meaning": "Loans with status CHGOFF",
+   "sql": "COALESCE(SUM(l.loan_status = 'CHGOFF'), 0)"
+  },
+  {
+   "name": "charge_off_amount",
+   "header": "Amount Charged Off",
+   "type": "amount",
+   "meaning": "Total balance charged off, in dollars",
+   "sql": "COALESCE(SUM(l.charge_off_amount), 0)"
+  },
+  {
+   "name": "charge_off_rate",
+   "header": "Charge-off Rate %",
+   "type": "amount",
+   "meaning": "Loans charged off as a percentage of loans disbursed; blank when none were disbursed",
+   "sql": "100e0 * {{charged_off_loans}} / NULLIF({{disbursed_loans}}, 0)"
+  }
+ ]
+}

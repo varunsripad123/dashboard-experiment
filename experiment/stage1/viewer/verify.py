@@ -18,7 +18,8 @@ for name in sorted(os.listdir(os.path.join(HERE, "..", "dashboards"))):
     version = open(os.path.join(base, "CURRENT")).read().strip()
     folder = os.path.join(base, version)
     spec, qfile, _ = dash.load(folder)
-    cs = [c for c in dash.cases(folder)[1] if c["db"] == DB]
+    db = spec["delivery"].get("database", DB)   # a dashboard may name its own database
+    cs = [c for c in dash.cases(folder)[1] if c["db"] == db]
     ok = cells = refused = 0
     allowed = {p["name"]: p["allowed"] for p in spec["parameters"] if "allowed" in p}
     for i, c in enumerate(cs):
@@ -29,7 +30,7 @@ for name in sorted(os.listdir(os.path.join(HERE, "..", "dashboards"))):
             except Exception:
                 refused += 1
             continue
-        direct = dash.run(qfile, c["params"], DB)[1]
+        direct = dash.run(qfile, c["params"], db)[1]
         args = ", ".join(f"{k}='{v}'" for k, v in c["params"].items())
         s.run_script(f"_verify, _ = open_dashboard('/stage1/dashboards/{name}/{version}', {args})")
         shown = [list(r.values()) for r in s.open_table("_verify").to_arrow().to_pylist()]
@@ -41,7 +42,7 @@ for name in sorted(os.listdir(os.path.join(HERE, "..", "dashboards"))):
                 good = good and same
         ok += good
         if not good: print(f"  MISMATCH {name} {c['params']}")
-    s.run_script("del _verify, _")
+    if ok: s.run_script("del _verify, _")
     failed += ok != len(cs) - refused
     print(f"{name} {version}: {ok} of {len(cs) - refused} cases shown in Deephaven equal the direct query ({cells} cells)"
           + (f"; {refused} case(s) with an input outside the allowed list refused" if refused else ""))

@@ -1,0 +1,46 @@
+{
+ "cases": [
+  {
+   "db": "sba",
+   "params": {
+    "fromFiscalYear": "2010",
+    "toFiscalYear": "2026"
+   }
+  },
+  {
+   "db": "sba",
+   "params": {
+    "fromFiscalYear": "2010",
+    "toFiscalYear": "2019"
+   }
+  },
+  {
+   "db": "sba",
+   "params": {
+    "fromFiscalYear": "2020",
+    "toFiscalYear": "2026"
+   }
+  },
+  {
+   "db": "sba",
+   "params": {
+    "fromFiscalYear": "2015",
+    "toFiscalYear": "2015"
+   }
+  },
+  {
+   "db": "sba",
+   "params": {
+    "fromFiscalYear": "2026",
+    "toFiscalYear": "2026"
+   }
+  },
+  {
+   "db": "sba",
+   "params": {
+    "fromFiscalYear": "2030",
+    "toFiscalYear": "2031"
+   }
+  }
+ ]
+}

@@ -15,7 +15,26 @@ from sqlglot import exp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SETUP = os.path.join(HERE, "..", "setup")
+SCRATCH = os.environ.get("DASH_SCRATCH_DB", "fineract_accept")   # scratch database for tests; set it to run several checks at once
 FIXED_NOW = "SET timestamp = UNIX_TIMESTAMP('2026-12-01 12:00:00');\n"
+
+
+MEASURES_FILE = os.environ.get("DASH_MEASURES", os.path.join(HERE, "measures.json"))   # measures written once, used by any dashboard as {{name}}
+
+
+def measures():
+    return {m["name"]: m for m in json.load(open(MEASURES_FILE))["measures"]} if os.path.exists(MEASURES_FILE) else {}
+
+
+def expand(sql, depth=0):
+    """Replaces every {{name}} with that measure's SQL. A measure may be built from other measures."""
+    ms = measures()
+    def one(m):
+        if m.group(1) not in ms: sys.exit(f"unknown measure {{{{{m.group(1)}}}}}")
+        return "(" + ms[m.group(1)]["sql"] + ")"
+    out = re.sub(r"\{\{(\w+)\}\}", one, sql)
+    if "{{" in out and depth > 5: sys.exit("measures refer to each other in a loop")
+    return expand(out, depth + 1) if "{{" in out else out
 
 
 def load(folder):
@@ -26,12 +45,12 @@ def load(folder):
 def cases(folder):
     """The saved input sets for a dashboard: dashboards/<id>/cases.json."""
     c = json.load(open(os.path.join(folder, "..", "cases.json")))
-    return os.path.join(folder, "..", c["original"]), c["cases"]
+    return (os.path.join(folder, "..", c["original"]) if "original" in c else None), c["cases"]
 
 
 def run(sql_file, params, db):
     """Runs a query file with ${name} inputs filled in and 'today' fixed. Returns (header, rows) as text."""
-    sql = open(sql_file).read()
+    sql = expand(open(sql_file).read())
     for k, v in params.items():
         sql = sql.replace("${" + k + "}", str(v))
     p = subprocess.run(["docker", "exec", "-i", "fineract-exp", "mariadb", "-uroot", "-pexp", "--batch", db],
@@ -59,7 +78,22 @@ def static_checks(folder):
         jsonschema.validate(spec, json.load(open(os.path.join(HERE, "spec.schema.json"))))
     except jsonschema.ValidationError as e:
         return [f"spec.json: {e.message}"]
-    sql = open(qfile).read()
+    raw_sql = open(qfile).read()
+    ms = measures()
+    used_measures = set(re.findall(r"\{\{(\w+)\}\}", raw_sql))
+    if used_measures - set(ms): return [f"query uses measures that are not in measures.json: {sorted(used_measures - set(ms))}"]
+    if used_measures != set(spec.get("measures", [])):
+        problems.append(f"measures: query uses {sorted(used_measures)}, spec declares {sorted(spec.get('measures', []))}")
+    as_measure = dict((h, n) for n, h in re.findall(r"\{\{(\w+)\}\}\s+AS\s+`([^`]+)`", raw_sql))
+    types_in_spec = {c["header"]: c["type"] for c in spec["layout"]["columns"]}
+    for m in ms.values():   # a column carrying a shared measure's name must come from the shared definition, with its type
+        if m["header"] in types_in_spec and as_measure.get(m["header"]) != m["name"]:
+            problems.append(f"column '{m['header']}' is a shared measure; the query must produce it with {{{{{m['name']}}}}}, not its own formula")
+        if as_measure.get(m["header"]) == m["name"] and types_in_spec.get(m["header"]) != m["type"]:
+            problems.append(f"column '{m['header']}' must have type {m['type']}, as in measures.json")
+    for h, n in as_measure.items():
+        if ms[n]["header"] != h: problems.append(f"measure {n} must be shown under its shared name '{ms[n]['header']}', not '{h}'")
+    sql = expand(raw_sql)
     used = set(re.findall(r"\$\{(\w+)\}", "\n".join(l.split("--")[0] for l in sql.split("\n"))))
     declared = {p["name"] for p in spec["parameters"]}
     if used != declared:
@@ -149,14 +183,17 @@ def check(folder):
     print("pass  spec matches the schema; query is one read-only SELECT; parameters, sources and columns match the spec")
     schema = open(os.path.join(SETUP, "schema.sql")).read().split("USE fineract_exp;")[1] + \
              open(os.path.join(SETUP, "par_extension.sql")).read().split("-- PAR-DATA")[0] + \
-             open(os.path.join(HERE, "..", "extraction", "db", "citibuy_schema.sql")).read()
+             open(os.path.join(HERE, "..", "extraction", "db", "citibuy_schema.sql")).read() + \
+             "".join(open(os.path.join(HERE, "schemas", f)).read() for f in sorted(os.listdir(os.path.join(HERE, "schemas"))))
+    if os.environ.get("DASH_SCHEMA_FILE"):   # a set of dashboards outside this folder brings its own table definitions
+        schema = open(os.environ["DASH_SCHEMA_FILE"]).read()
     types = {c["header"]: c["type"] for c in spec["layout"]["columns"]}
     key = spec["layout"]["row_key"]
     failed = 0
     for t in tests:
-        mysql("\n".join(["DROP DATABASE IF EXISTS fineract_accept; CREATE DATABASE fineract_accept; USE fineract_accept;", schema]
+        mysql("\n".join([f"DROP DATABASE IF EXISTS {SCRATCH}; CREATE DATABASE {SCRATCH}; USE {SCRATCH};", schema]
                         + fixture_sql(t, suite)))
-        header, rows = run(qfile, {**spec["delivery"]["defaults"], **t.get("params", {})}, "fineract_accept")
+        header, rows = run(qfile, {**spec["delivery"]["defaults"], **t.get("params", {})}, SCRATCH)
         bad = []
         for r in rows:
             for h, v in zip(header, r):
@@ -181,13 +218,13 @@ def check(folder):
                 if k not in header: bad.append(f"no column {k}")
                 elif not same(match[0][header.index(k)], v): bad.append(f"{keys} {k}: expected {v}, got {match[0][header.index(k)]}")
         if "expect_flagged" in t:
-            out = mysql("\n".join(contract_sql(c) for c in spec["data_contracts"]), "fineract_accept").strip().split("\n")
+            out = mysql("\n".join(contract_sql(c) for c in spec["data_contracts"]), SCRATCH).strip().split("\n")
             got = [{"unknown_value": l.split("\t")[1], "rows_affected": int(l.split("\t")[2])} for l in out[1:] if l]
             if got != t["expect_flagged"]: bad.append(f"flagged: expected {t['expect_flagged']}, got {got}")
         failed += bool(bad)
         print(("FAIL  " if bad else "pass  ") + t["case"])
         for b in bad[:8]: print("        " + b)
-    mysql("DROP DATABASE IF EXISTS fineract_accept;")
+    mysql(f"DROP DATABASE IF EXISTS {SCRATCH};")
     print(f"{len(tests) - failed} of {len(tests)} tests pass ({spec['dashboard_id']} version {spec['version']})")
     return failed
 
@@ -260,7 +297,7 @@ def quality(folder):
     flagged = [c for c in spec["data_contracts"] if c["on_unknown_value"].endswith("_flag")]
     if not flagged:
         print(f"v{spec['version']}: no contract asks for flagging"); return
-    for db in ["fineract_exp", "fineract_exp2"]:
+    for db in sorted({c["db"] for c in cases(folder)[1]}):
         out = mysql("\n".join(contract_sql(c) for c in flagged), db).strip().split("\n")
         print(f"v{spec['version']} on {db}:")
         for l in out[1:] or ["nothing outside the contract"]: print("   ", l.replace("\t", " | "))
@@ -285,6 +322,37 @@ def describe(folder):
     print(f"\nReads: {', '.join(spec['sources'])}")
 
 
+def impact(proposed):
+    """What a change to the shared measures would do: which dashboards use a changed measure, which of their cells
+    move on the saved cases, and whether their tests still pass. proposed = path of the edited measures file."""
+    global MEASURES_FILE
+    current_file = MEASURES_FILE
+    old = measures(); MEASURES_FILE = proposed; new = measures(); MEASURES_FILE = current_file
+    changed = {n for n in set(old) | set(new) if old.get(n) != new.get(n)}
+    print("measures changed:", sorted(changed) or "none")
+    def uses(n, ms, seen=()):   # a measure and every measure it is built from
+        return {n} | {x for d in re.findall(r"\{\{(\w+)\}\}", ms.get(n, {}).get("sql", "")) for x in uses(d, ms)}
+    root = os.path.join(HERE, "dashboards")
+    for d in sorted(os.listdir(root)):
+        if not os.path.isfile(os.path.join(root, d, "CURRENT")): continue
+        folder = os.path.join(root, d, open(os.path.join(root, d, "CURRENT")).read().strip())
+        spec, qfile, _ = load(folder)
+        hit = sorted(m for m in spec.get("measures", []) if (uses(m, old) | uses(m, new)) & changed)
+        if not hit:
+            print(f"  {d}: not affected"); continue
+        same_n, by_col = 0, {}
+        for c in cases(folder)[1]:
+            MEASURES_FILE = current_file; ha, ra = run(qfile, c["params"], c["db"])
+            MEASURES_FILE = proposed; hb, rb = run(qfile, c["params"], c["db"])
+            for x, y in zip(ra, rb):
+                for h, u, v in zip(ha, x, y):
+                    if u == v: same_n += 1
+                    else: by_col[h] = by_col.get(h, 0) + 1
+        MEASURES_FILE = current_file
+        p = subprocess.run([sys.executable, os.path.abspath(__file__), "check", folder], capture_output=True, text=True, env={**os.environ, "DASH_MEASURES": proposed})
+        print(f"  {d}: uses {hit}. cells identical {same_n}, changed {sum(by_col.values())} {by_col or ''}. tests with the change: {p.stdout.strip().splitlines()[-1]}")
+
+
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
-    sys.exit(1 if {"check": check, "parity": parity, "regress": regress, "churn": churn, "quality": quality, "describe": describe}[cmd](*args) else 0)
+    sys.exit(1 if {"check": check, "parity": parity, "regress": regress, "churn": churn, "quality": quality, "describe": describe, "impact": impact}[cmd](*args) else 0)

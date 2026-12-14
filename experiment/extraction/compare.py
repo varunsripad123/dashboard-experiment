@@ -15,13 +15,14 @@ STAGE1 = os.path.join(HERE, "..", "stage1")
 sys.path.insert(0, STAGE1)
 import dash  # noqa: E402
 
-RUNS = sorted(d for d in os.listdir(os.path.join(HERE, "runs")) if d.startswith("run-"))
+RUNS_DIR = os.environ.get("RUNS_DIR", "runs")   # runs = from the brief; runs-skill = from the skill
+RUNS = sorted(d for d in os.listdir(os.path.join(HERE, RUNS_DIR)) if d.startswith("run-"))
 DASHBOARDS = {"dgs-invoices": "invoiceWindowDays", "dgs-receipt-queue": "receiptWindowDays"}
 WINDOWS = ["0", "1", "2", "30", "31", "90", "91", "365", "366", "100000"]   # days; the edge-case dates in the data sit on these
 DB = "citibuy"
 
 
-def folder(run, d): return os.path.join(HERE, "runs", run, d)
+def folder(run, d): return os.path.join(HERE, RUNS_DIR, run, d)
 
 
 def output(run, d, window):

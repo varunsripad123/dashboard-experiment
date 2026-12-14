@@ -12,6 +12,7 @@
     "owner": {"type": "string"},
     "query": {"type": "string", "pattern": "^[a-z0-9_]+\\.sql$"},
     "tests": {"type": "string", "pattern": "^[a-z0-9_]+\\.json$"},
+    "measures": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/name"}},
     "sources": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/name"}},
     "parameters": {"type": "array", "items": {"type": "object", "additionalProperties": false,
       "required": ["name", "meaning"], "properties": {"name": {"$ref": "#/$defs/name"}, "meaning": {"type": "string"},
@@ -34,6 +35,9 @@
         "on_unknown_value": {"enum": ["exclude_silently", "exclude_and_flag", "show_silently", "show_and_flag"]}}}},
     "delivery": {"type": "object", "additionalProperties": false, "required": ["viewer"],
       "properties": {"viewer": {"enum": ["deephaven", "excel", "powerbi"]},
+        "database": {"$ref": "#/$defs/name"},
+        "chart": {"type": "object", "additionalProperties": false, "required": ["by", "show"],
+          "properties": {"by": {"type": "string"}, "show": {"type": "string"}}},
         "defaults": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[A-Za-z0-9.-]+$"}}}}
   }
 }

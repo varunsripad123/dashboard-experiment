@@ -1,0 +1,539 @@
+{
+ "base": {
+  "sba_loan_status": [
+   {
+    "code": "P I F",
+    "label": "Paid in full",
+    "is_disbursed": 1
+   },
+   {
+    "code": "CHGOFF",
+    "label": "Charged off",
+    "is_disbursed": 1
+   },
+   {
+    "code": "EXEMPT",
+    "label": "Disbursed, status withheld",
+    "is_disbursed": 1
+   },
+   {
+    "code": "COMMIT",
+    "label": "Undisbursed",
+    "is_disbursed": 0
+   },
+   {
+    "code": "CANCLD",
+    "label": "Cancelled",
+    "is_disbursed": 0
+   }
+  ]
+ },
+ "tests": [
+  {
+   "case": "loans, amount approved and amount guaranteed are summed over every loan in the group, whatever its status",
+   "given": {
+    "sba_7a_loans": [
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "CANCLD",
+      "gross_approval": 50000,
+      "sba_guaranteed": 25000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "COMMIT",
+      "gross_approval": 30000,
+      "sba_guaranteed": 15000,
+      "charge_off_amount": null
+     }
+    ]
+   },
+   "expect": [
+    {
+     "State": "CA",
+     "Loans Approved": 3,
+     "Amount Approved": 180000,
+     "Amount Guaranteed": 115000
+    }
+   ],
+   "expect_rows": 1
+  },
+  {
+   "case": "disbursed means paid in full, charged off or still open; cancelled and undisbursed loans are not disbursed",
+   "given": {
+    "sba_7a_loans": [
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "CHGOFF",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": 40000
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "EXEMPT",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "CANCLD",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "COMMIT",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     }
+    ]
+   },
+   "expect": [
+    {
+     "State": "CA",
+     "Loans Approved": 5,
+     "Loans Disbursed": 3
+    }
+   ]
+  },
+  {
+   "case": "charge-off rate is loans charged off divided by loans disbursed, not by all loans: 1 of 4 disbursed is 25, though 5 were approved",
+   "given": {
+    "sba_7a_loans": [
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "CHGOFF",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": 40000
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "EXEMPT",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "CANCLD",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     }
+    ]
+   },
+   "expect": [
+    {
+     "State": "CA",
+     "Loans Charged Off": 1,
+     "Amount Charged Off": 40000,
+     "Charge-off Rate %": 25
+    }
+   ]
+  },
+  {
+   "case": "charge-off rate is blank, not zero, when no loan in the group was disbursed",
+   "given": {
+    "sba_7a_loans": [
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "CANCLD",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "COMMIT",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     }
+    ]
+   },
+   "expect": [
+    {
+     "State": "CA",
+     "Loans Disbursed": 0,
+     "Loans Charged Off": 0,
+     "Amount Charged Off": 0,
+     "Charge-off Rate %": null
+    }
+   ]
+  },
+  {
+   "case": "a charged-off loan with no amount recorded still counts as charged off, with amount 0 (this happens in the real data)",
+   "given": {
+    "sba_7a_loans": [
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "CHGOFF",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     }
+    ]
+   },
+   "expect": [
+    {
+     "State": "CA",
+     "Loans Charged Off": 1,
+     "Amount Charged Off": 0,
+     "Charge-off Rate %": 50
+    }
+   ]
+  },
+  {
+   "case": "amount approved and amount guaranteed are different figures",
+   "given": {
+    "sba_7a_loans": [
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 200000,
+      "sba_guaranteed": 150000,
+      "charge_off_amount": null
+     }
+    ]
+   },
+   "expect": [
+    {
+     "State": "CA",
+     "Amount Approved": 200000,
+     "Amount Guaranteed": 150000
+    }
+   ]
+  },
+  {
+   "case": "the fiscal year range includes both ends and nothing outside it",
+   "given": {
+    "sba_7a_loans": [
+     {
+      "approval_fy": 2014,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2016,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2017,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     }
+    ]
+   },
+   "expect": [
+    {
+     "State": "CA",
+     "Loans Approved": 2
+    }
+   ],
+   "params": {
+    "fromFiscalYear": "2015",
+    "toFiscalYear": "2016"
+   },
+   "expect_rows": 1
+  },
+  {
+   "case": "loans approved long before 2020 are included when the range asks for them",
+   "given": {
+    "sba_7a_loans": [
+     {
+      "approval_fy": 2010,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2011,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     }
+    ]
+   },
+   "expect": [
+    {
+     "State": "CA",
+     "Loans Approved": 2
+    }
+   ]
+  },
+  {
+   "case": "a status code that is not in the status table still counts as a loan, is not disbursed, and is flagged",
+   "given": {
+    "sba_7a_loans": [
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "CLOSED",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     }
+    ]
+   },
+   "expect": [
+    {
+     "State": "CA",
+     "Loans Approved": 2,
+     "Loans Disbursed": 1,
+     "Loans Charged Off": 0
+    }
+   ],
+   "expect_flagged": [
+    {
+     "unknown_value": "CLOSED",
+     "rows_affected": 1
+    }
+   ]
+  },
+  {
+   "case": "status codes are matched exactly: lower-case chgoff is not a charge-off, and is flagged",
+   "given": {
+    "sba_7a_loans": [
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "chgoff",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": 1000
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     }
+    ]
+   },
+   "expect": [
+    {
+     "State": "CA",
+     "Loans Charged Off": 0,
+     "Loans Disbursed": 1
+    }
+   ],
+   "expect_flagged": [
+    {
+     "unknown_value": "chgoff",
+     "rows_affected": 1
+    }
+   ]
+  },
+  {
+   "case": "no loans in range gives no rows",
+   "given": {
+    "sba_7a_loans": [
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     }
+    ]
+   },
+   "expect": [],
+   "params": {
+    "fromFiscalYear": "2030",
+    "toFiscalYear": "2031"
+   },
+   "expect_rows": 0,
+   "expect_flagged": []
+  },
+  {
+   "case": "the state is the project's state, not the borrower's",
+   "given": {
+    "sba_7a_loans": [
+     {
+      "approval_fy": 2015,
+      "project_state": "TX",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     }
+    ]
+   },
+   "expect": [
+    {
+     "State": "TX",
+     "Loans Approved": 1
+    }
+   ],
+   "expect_rows": 1
+  },
+  {
+   "case": "one row per state",
+   "given": {
+    "sba_7a_loans": [
+     {
+      "approval_fy": 2015,
+      "project_state": "CA",
+      "borrower_state": "CA",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2015,
+      "project_state": "NY",
+      "borrower_state": "NY",
+      "loan_status": "P I F",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": null
+     },
+     {
+      "approval_fy": 2016,
+      "project_state": "NY",
+      "borrower_state": "NY",
+      "loan_status": "CHGOFF",
+      "gross_approval": 100000,
+      "sba_guaranteed": 75000,
+      "charge_off_amount": 5
+     }
+    ]
+   },
+   "expect": [
+    {
+     "State": "CA",
+     "Loans Approved": 1
+    },
+    {
+     "State": "NY",
+     "Loans Approved": 2,
+     "Charge-off Rate %": 50
+    }
+   ],
+   "expect_rows": 2
+  }
+ ]
+}
