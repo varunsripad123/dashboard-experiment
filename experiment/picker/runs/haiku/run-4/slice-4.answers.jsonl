@@ -1,0 +1,55 @@
+{"id": "q023", "status": "ok", "measures": ["approvals.loans"], "group_by": ["calendar_year"], "filters": [{"field": "is_franchise", "op": "is", "values": ["Y"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q214", "status": "ok", "measures": ["approvals.loans", "approvals.avg_loan_size"], "group_by": [], "filters": [{"field": "term_band", "op": "is", "values": ["4. over 20 years"]}], "period": {"kind": "calendar_years", "from": 2025, "to": 2025}, "top": null}
+{"id": "q190", "status": "ok", "measures": ["approvals.loans"], "group_by": ["business_type"], "filters": [], "period": {"kind": "calendar_years", "from": 2020, "to": 2026}, "top": null}
+{"id": "q094", "status": "ok", "measures": ["approvals.loans"], "group_by": ["month"], "filters": [], "period": {"kind": "calendar_years", "from": 2020, "to": 2020}, "top": null}
+{"id": "q148", "status": "unclear"}
+{"id": "q086", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 1}, "top": null}
+{"id": "q154", "status": "unclear"}
+{"id": "q145", "status": "cannot_answer"}
+{"id": "q081", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [], "period": {"kind": "months", "from": "2024-01", "to": "2024-03"}, "top": null}
+{"id": "q020", "status": "ok", "measures": ["approvals.guaranteed_share"], "group_by": ["fiscal_year"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q116", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "lender", "op": "is", "values": ["Celtic Bank Corporation"]}, {"field": "loan_size_band", "op": "is", "values": ["1. up to $50k"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q079", "status": "ok", "measures": ["disbursements.first_disbursed_loan_amount"], "group_by": ["fiscal_year"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q104", "status": "ok", "measures": ["payoffs.loans_paid_off"], "group_by": ["industry_sector"], "filters": [], "period": {"kind": "calendar_years", "from": 2023, "to": 2023}, "top": {"n": 1, "order": "highest"}}
+{"id": "q219", "status": "ok", "measures": ["approvals.charge_off_rate", "approvals.loans"], "group_by": ["processing_method"], "filters": [], "period": {"kind": "fiscal_years", "from": 2023, "to": 2023}, "top": null}
+{"id": "q058", "status": "ok", "measures": ["approvals.paid_in_full_loans"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2015, "to": 2015}, "top": null}
+{"id": "q181", "status": "ok", "measures": ["approvals.cancelled_loans"], "group_by": ["fiscal_year"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q192", "status": "cannot_answer"}
+{"id": "q071", "status": "ok", "measures": ["approvals.charge_off_rate"], "group_by": ["project_state"], "filters": [], "period": {"kind": "calendar_years", "from": 2012, "to": 2015}, "top": {"n": 5, "order": "highest"}}
+{"id": "q021", "status": "ok", "measures": ["approvals.loans", "approvals.gross_approved"], "group_by": ["industry_sector"], "filters": [], "period": {"kind": "calendar_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q150", "status": "unclear"}
+{"id": "q158", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [{"field": "lender", "op": "is", "values": ["The Huntington National Bank"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q175", "status": "ok", "measures": ["approvals.avg_interest_rate"], "group_by": ["rate_type"], "filters": [], "period": {"kind": "calendar_years", "from": 2022, "to": 2026}, "top": null}
+{"id": "q117", "status": "ok", "measures": ["charge_offs.loans_charged_off"], "group_by": [], "filters": [{"field": "industry_sector", "op": "is", "values": ["Transportation and Warehousing"]}], "period": {"kind": "calendar_years", "from": 2023, "to": 2024}, "top": null}
+{"id": "q218", "status": "cannot_answer"}
+{"id": "q027", "status": "ok", "measures": ["approvals.loans"], "group_by": ["project_state"], "filters": [{"field": "business_age", "op": "is", "values": ["Startup, Loan Funds will Open Business"]}], "period": {"kind": "fiscal_years", "from": 2023, "to": 2023}, "top": null}
+{"id": "q206", "status": "ok", "measures": ["approvals.loans"], "group_by": ["project_state"], "filters": [{"field": "loan_size_band", "op": "is", "values": ["1. up to $50k", "2. $50k to $150k"]}], "period": {"kind": "calendar_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q133", "status": "cannot_answer"}
+{"id": "q097", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["project_state"], "filters": [], "period": {"kind": "calendar_years", "from": 2022, "to": 2022}, "top": {"n": 5, "order": "lowest"}}
+{"id": "q222", "status": "cannot_answer"}
+{"id": "q011", "status": "ok", "measures": ["payoffs.loans_paid_off"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q171", "status": "ok", "measures": ["approvals.loans"], "group_by": ["industry"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q014", "status": "ok", "measures": ["approvals.avg_interest_rate"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2023, "to": 2023}, "top": null}
+{"id": "q195", "status": "ok", "measures": ["approvals.loans"], "group_by": ["month"], "filters": [{"field": "business_age", "op": "is", "values": ["New Business or 2 years or less"]}], "period": {"kind": "last_n", "unit": "months", "n": 12}, "top": null}
+{"id": "q106", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "project_state", "op": "is", "values": ["NY"]}], "period": {"kind": "fiscal_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q187", "status": "cannot_answer"}
+{"id": "q208", "status": "ok", "measures": ["approvals.avg_loan_size"], "group_by": ["borrower_state"], "filters": [], "period": {"kind": "all"}, "top": {"n": 1, "order": "lowest"}}
+{"id": "q038", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [{"field": "lender_state", "op": "is", "values": ["UT"]}], "period": {"kind": "fiscal_years", "from": 2020, "to": 2022}, "top": null}
+{"id": "q092", "status": "ok", "measures": ["approvals.avg_loan_size"], "group_by": ["quarter"], "filters": [], "period": {"kind": "calendar_years", "from": 2024, "to": 2025}, "top": null}
+{"id": "q006", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "lender", "op": "is", "values": ["JPMorgan Chase Bank, National Association"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q045", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "is_franchise", "op": "is_not", "values": ["Y"]}], "period": {"kind": "fiscal_years", "from": 2024, "to": 2024}, "top": null}
+{"id": "q043", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "term_band", "op": "is", "values": ["4. over 20 years"]}], "period": {"kind": "calendar_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q109", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "lender", "op": "is", "values": ["Manufacturers and Traders Trust Company"]}], "period": {"kind": "calendar_years", "from": 2019, "to": 2019}, "top": null}
+{"id": "q114", "status": "ok", "measures": ["approvals.loans"], "group_by": ["project_state"], "filters": [{"field": "industry_sector", "op": "is", "values": ["Health Care and Social Assistance"]}], "period": {"kind": "fiscal_years", "from": 2025, "to": 2025}, "top": null}
+{"id": "q064", "status": "ok", "measures": ["payoffs.paid_off_loan_amount"], "group_by": [], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 6}, "top": null}
+{"id": "q013", "status": "ok", "measures": ["approvals.jobs_supported"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2020, "to": 2020}, "top": null}
+{"id": "q031", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "collateral", "op": "is", "values": ["N"]}, {"field": "project_state", "op": "is", "values": ["NY"]}], "period": {"kind": "calendar_years", "from": 2025, "to": 2025}, "top": null}
+{"id": "q084", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2026, "to": 2026}, "top": null}
+{"id": "q033", "status": "ok", "measures": ["approvals.loans", "approvals.gross_approved"], "group_by": [], "filters": [{"field": "lender", "op": "is", "values": ["Live Oak Banking Company"]}, {"field": "industry_sector", "op": "is", "values": ["Health Care and Social Assistance"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q002", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2019, "to": 2019}, "top": null}
+{"id": "q018", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [{"field": "business_type", "op": "is", "values": ["PARTNERSHIP"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q184", "status": "ok", "measures": ["approvals.loans"], "group_by": ["lender"], "filters": [{"field": "lender_state", "op": "is", "values": ["CA"]}, {"field": "borrower_state", "op": "is_not", "values": ["CA"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q167", "status": "cannot_answer"}
+{"id": "q198", "status": "cannot_answer"}
+{"id": "q172", "status": "cannot_answer"}
+{"id": "q185", "status": "ok", "measures": ["approvals.charge_off_rate"], "group_by": ["rate_type"], "filters": [], "period": {"kind": "calendar_years", "from": 2016, "to": 2019}, "top": null}

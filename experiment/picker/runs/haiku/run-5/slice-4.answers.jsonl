@@ -1,0 +1,55 @@
+{"id": "q151", "status": "unclear"}
+{"id": "q195", "status": "ok", "measures": ["approvals.loans"], "group_by": ["month"], "filters": [{"field": "business_age", "op": "is", "values": ["New Business or 2 years or less"]}], "period": {"kind": "last_n", "unit": "months", "n": 12}, "top": null}
+{"id": "q031", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "collateral", "op": "is", "values": ["N"]}, {"field": "project_state", "op": "is", "values": ["NY"]}], "period": {"kind": "calendar_years", "from": 2025, "to": 2025}, "top": null}
+{"id": "q143", "status": "cannot_answer"}
+{"id": "q048", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "business_type", "op": "is", "values": ["INDIVIDUAL"]}], "period": {"kind": "calendar_years", "from": 2020, "to": 2020}, "top": null}
+{"id": "q107", "status": "ok", "measures": ["approvals.avg_loan_size"], "group_by": [], "filters": [{"field": "processing_method", "op": "is", "values": ["Preferred Lenders Program"]}], "period": {"kind": "calendar_years", "from": 2024, "to": 2024}, "top": null}
+{"id": "q193", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["industry"], "filters": [], "period": {"kind": "months", "from": "2025-01", "to": "2025-03"}, "top": {"n": 5, "order": "highest"}}
+{"id": "q218", "status": "cannot_answer"}
+{"id": "q001", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "project_state", "op": "is", "values": ["TX"]}], "period": {"kind": "calendar_years", "from": 2021, "to": 2021}, "top": null}
+{"id": "q014", "status": "ok", "measures": ["approvals.avg_interest_rate"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2023, "to": 2023}, "top": null}
+{"id": "q220", "status": "ok", "measures": ["approvals.loans", "approvals.gross_approved"], "group_by": [], "filters": [{"field": "loan_status", "op": "is", "values": ["COMMIT"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q183", "status": "ok", "measures": ["approvals.jobs_supported"], "group_by": ["project_state"], "filters": [], "period": {"kind": "fiscal_years", "from": 2023, "to": 2023}, "top": {"n": 10, "order": "highest"}}
+{"id": "q059", "status": "ok", "measures": ["approvals.charge_off_amount"], "group_by": ["project_state"], "filters": [], "period": {"kind": "calendar_years", "from": 2017, "to": 2017}, "top": null}
+{"id": "q064", "status": "ok", "measures": ["payoffs.paid_off_loan_amount"], "group_by": [], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 6}, "top": null}
+{"id": "q104", "status": "ok", "measures": ["payoffs.loans_paid_off"], "group_by": ["industry_sector"], "filters": [], "period": {"kind": "calendar_years", "from": 2023, "to": 2023}, "top": {"n": 1, "order": "highest"}}
+{"id": "q216", "status": "ok", "measures": ["charge_offs.loans_charged_off"], "group_by": ["franchise_name"], "filters": [{"field": "is_franchise", "op": "is", "values": ["Y"]}], "period": {"kind": "fiscal_years", "from": 2014, "to": 2020}, "top": null}
+{"id": "q148", "status": "unclear"}
+{"id": "q125", "status": "ok", "measures": ["approvals.guaranteed_share"], "group_by": ["processing_method"], "filters": [], "period": {"kind": "fiscal_years", "from": 2024, "to": 2024}, "top": null}
+{"id": "q040", "status": "ok", "measures": ["approvals.loans"], "group_by": ["franchise_name"], "filters": [], "period": {"kind": "calendar_years", "from": 2023, "to": 2023}, "top": null}
+{"id": "q160", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["project_state"], "filters": [], "period": {"kind": "fiscal_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q028", "status": "ok", "measures": ["approvals.avg_loan_size"], "group_by": ["business_type"], "filters": [], "period": {"kind": "calendar_years", "from": 2019, "to": 2021}, "top": null}
+{"id": "q137", "status": "cannot_answer"}
+{"id": "q084", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2026, "to": 2026}, "top": null}
+{"id": "q006", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "lender", "op": "is", "values": ["JPMorgan Chase Bank, National Association"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q197", "status": "cannot_answer"}
+{"id": "q080", "status": "ok", "measures": ["payoffs.loans_paid_off"], "group_by": [], "filters": [{"field": "rate_type", "op": "is", "values": ["V"]}], "period": {"kind": "fiscal_years", "from": 2024, "to": 2024}, "top": null}
+{"id": "q081", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [], "period": {"kind": "months", "from": "2024-01", "to": "2024-03"}, "top": null}
+{"id": "q075", "status": "ok", "measures": ["charge_offs.loans_charged_off"], "group_by": [], "filters": [], "period": {"kind": "months", "from": "2026-09", "to": "2026-09"}, "top": null}
+{"id": "q051", "status": "ok", "measures": ["charge_offs.amount_charged_off"], "group_by": ["project_state"], "filters": [], "period": {"kind": "calendar_years", "from": 2023, "to": 2023}, "top": null}
+{"id": "q029", "status": "ok", "measures": ["approvals.loans"], "group_by": ["loan_size_band"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q156", "status": "unclear"}
+{"id": "q112", "status": "ok", "measures": ["approvals.avg_term_months"], "group_by": ["revolver"], "filters": [], "period": {"kind": "calendar_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q090", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2009, "to": 2014}, "top": null}
+{"id": "q043", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "term_band", "op": "is", "values": ["4. over 20 years"]}], "period": {"kind": "calendar_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q163", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["lender"], "filters": [], "period": {"kind": "fiscal_years", "from": 2025, "to": 2025}, "top": {"n": 10, "order": "highest"}}
+{"id": "q017", "status": "ok", "measures": ["approvals.avg_term_months"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2025, "to": 2025}, "top": null}
+{"id": "q011", "status": "ok", "measures": ["payoffs.loans_paid_off"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q136", "status": "cannot_answer"}
+{"id": "q120", "status": "ok", "measures": ["approvals.loss_rate_dollars"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2013, "to": 2013}, "top": null}
+{"id": "q142", "status": "cannot_answer"}
+{"id": "q096", "status": "ok", "measures": ["approvals.loans"], "group_by": ["lender"], "filters": [], "period": {"kind": "fiscal_years", "from": 2023, "to": 2023}, "top": {"n": 10, "order": "highest"}}
+{"id": "q073", "status": "ok", "measures": ["approvals.charge_off_rate"], "group_by": ["is_franchise"], "filters": [], "period": {"kind": "fiscal_years", "from": 2014, "to": 2018}, "top": null}
+{"id": "q117", "status": "ok", "measures": ["charge_offs.loans_charged_off"], "group_by": [], "filters": [{"field": "industry_sector", "op": "is", "values": ["Transportation and Warehousing"]}], "period": {"kind": "calendar_years", "from": 2023, "to": 2024}, "top": null}
+{"id": "q071", "status": "ok", "measures": ["approvals.charge_off_rate"], "group_by": ["project_state"], "filters": [], "period": {"kind": "calendar_years", "from": 2012, "to": 2015}, "top": {"n": 5, "order": "highest"}}
+{"id": "q069", "status": "ok", "measures": ["charge_offs.loans_charged_off"], "group_by": ["quarter"], "filters": [], "period": {"kind": "calendar_years", "from": 2022, "to": 2026}, "top": null}
+{"id": "q101", "status": "ok", "measures": ["approvals.avg_interest_rate"], "group_by": ["industry_sector"], "filters": [], "period": {"kind": "calendar_years", "from": 2025, "to": 2025}, "top": {"n": 3, "order": "lowest"}}
+{"id": "q209", "status": "cannot_answer"}
+{"id": "q060", "status": "ok", "measures": ["charge_offs.share_of_original_lost"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q088", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["fiscal_year"], "filters": [], "period": {"kind": "fiscal_years", "from": 2022, "to": 2026}, "top": null}
+{"id": "q012", "status": "ok", "measures": ["disbursements.loans_first_disbursed"], "group_by": [], "filters": [], "period": {"kind": "months", "from": "2024-03", "to": "2024-03"}, "top": null}
+{"id": "q010", "status": "ok", "measures": ["charge_offs.amount_charged_off"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2021, "to": 2021}, "top": null}
+{"id": "q217", "status": "ok", "measures": ["approvals.loans"], "group_by": ["month"], "filters": [], "period": {"kind": "months", "from": "2025-10", "to": "2026-03"}, "top": null}
+{"id": "q170", "status": "cannot_answer"}
+{"id": "q164", "status": "ok", "measures": ["approvals.charge_off_rate"], "group_by": ["calendar_year"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q103", "status": "ok", "measures": ["charge_offs.amount_charged_off"], "group_by": ["lender"], "filters": [], "period": {"kind": "calendar_years", "from": 2024, "to": 2024}, "top": {"n": 25, "order": "highest"}}

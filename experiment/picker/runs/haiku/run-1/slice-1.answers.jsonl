@@ -1,0 +1,56 @@
+{"id": "q135", "status": "cannot_answer"}
+{"id": "q131", "status": "cannot_answer"}
+{"id": "q196", "status": "cannot_answer"}
+{"id": "q080", "status": "ok", "measures": ["payoffs.loans_paid_off"], "group_by": [], "filters": [{"field": "rate_type", "op": "is", "values": ["V"]}], "period": {"kind": "fiscal_years", "from": 2024, "to": 2024}, "top": null}
+{"id": "q053", "status": "ok", "measures": ["charge_offs.avg_charge_off"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2020, "to": 2020}, "top": null}
+{"id": "q106", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "project_state", "op": "is", "values": ["NY"]}], "period": {"kind": "fiscal_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q007", "status": "ok", "measures": ["approvals.avg_loan_size"], "group_by": [], "filters": [{"field": "project_state", "op": "is", "values": ["FL"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q057", "status": "ok", "measures": ["approvals.charged_off_loans"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2015, "to": 2015}, "top": null}
+{"id": "q160", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["project_state"], "filters": [], "period": {"kind": "fiscal_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q193", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["industry"], "filters": [], "period": {"kind": "months", "from": "2025-01", "to": "2025-03"}, "top": {"n": 5, "order": "highest"}}
+{"id": "q123", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "lender", "op": "is", "values": ["Newtek Bank, National Association", "Newtek Small Business Finance, LLC"]}], "period": {"kind": "calendar_years", "from": 2024, "to": 2024}, "top": null}
+{"id": "q018", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [{"field": "business_type", "op": "is", "values": ["PARTNERSHIP"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q076", "status": "ok", "measures": ["charge_offs.amount_charged_off"], "group_by": [], "filters": [], "period": {"kind": "last_n", "unit": "days", "n": 90}, "top": null}
+{"id": "q213", "status": "cannot_answer"}
+{"id": "q210", "status": "ok", "measures": ["approvals.loans", "approvals.gross_approved"], "group_by": ["fiscal_year"], "filters": [{"field": "district_office", "op": "is", "values": ["SEATTLE DISTRICT OFFICE"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q084", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2026, "to": 2026}, "top": null}
+{"id": "q089", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [], "period": {"kind": "last_n", "unit": "days", "n": 30}, "top": null}
+{"id": "q059", "status": "ok", "measures": ["approvals.charge_off_amount"], "group_by": ["project_state"], "filters": [], "period": {"kind": "calendar_years", "from": 2017, "to": 2017}, "top": null}
+{"id": "q166", "status": "ok", "measures": ["approvals.guaranteed_share"], "group_by": ["fiscal_year"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q130", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "processing_method", "op": "is", "values": ["Export Express", "International Trade Loans"]}], "period": {"kind": "calendar_years", "from": 2015, "to": 2026}, "top": null}
+{"id": "q119", "status": "ok", "measures": ["approvals.charged_off_loans"], "group_by": [], "filters": [{"field": "processing_method", "op": "is", "values": ["Patriot Express Loans"]}], "period": {"kind": "fiscal_years", "from": 2012, "to": 2012}, "top": null}
+{"id": "q102", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["project_county"], "filters": [{"field": "project_state", "op": "is", "values": ["CA"]}], "period": {"kind": "fiscal_years", "from": 2025, "to": 2025}, "top": {"n": 10, "order": "highest"}}
+{"id": "q215", "status": "unclear"}
+{"id": "q028", "status": "ok", "measures": ["approvals.avg_loan_size"], "group_by": ["business_type"], "filters": [], "period": {"kind": "calendar_years", "from": 2019, "to": 2021}, "top": null}
+{"id": "q177", "status": "unclear"}
+{"id": "q109", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "lender", "op": "is", "values": ["Manufacturers and Traders Trust Company"]}], "period": {"kind": "calendar_years", "from": 2019, "to": 2019}, "top": null}
+{"id": "q191", "status": "cannot_answer"}
+{"id": "q208", "status": "ok", "measures": ["approvals.avg_loan_size"], "group_by": ["borrower_state"], "filters": [], "period": {"kind": "all"}, "top": {"n": 1, "order": "lowest"}}
+{"id": "q048", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "business_type", "op": "is", "values": ["INDIVIDUAL"]}], "period": {"kind": "calendar_years", "from": 2020, "to": 2020}, "top": null}
+{"id": "q178", "status": "cannot_answer"}
+{"id": "q029", "status": "ok", "measures": ["approvals.loans"], "group_by": ["loan_size_band"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q201", "status": "cannot_answer"}
+{"id": "q122", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [{"field": "industry_sector", "op": "is", "values": ["Retail Trade"]}, {"field": "project_state", "op": "is", "values": ["GU", "PR"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q015", "status": "ok", "measures": ["approvals.lenders"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2025, "to": 2025}, "top": null}
+{"id": "q093", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [], "period": {"kind": "last_n", "unit": "years", "n": 2}, "top": null}
+{"id": "q011", "status": "ok", "measures": ["payoffs.loans_paid_off"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q030", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["revolver"], "filters": [], "period": {"kind": "fiscal_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q221", "status": "unclear"}
+{"id": "q114", "status": "ok", "measures": ["approvals.loans"], "group_by": ["project_state"], "filters": [{"field": "industry_sector", "op": "is", "values": ["Health Care and Social Assistance"]}], "period": {"kind": "fiscal_years", "from": 2025, "to": 2025}, "top": null}
+{"id": "q087", "status": "ok", "measures": ["approvals.loans"], "group_by": ["month"], "filters": [], "period": {"kind": "months", "from": "2019-10", "to": "2020-03"}, "top": null}
+{"id": "q055", "status": "ok", "measures": ["charge_offs.amount_charged_off"], "group_by": [], "filters": [{"field": "industry_sector", "op": "is", "values": ["Accommodation and Food Services"]}], "period": {"kind": "months", "from": "2024-04", "to": "2024-06"}, "top": null}
+{"id": "q010", "status": "ok", "measures": ["charge_offs.amount_charged_off"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2021, "to": 2021}, "top": null}
+{"id": "q140", "status": "cannot_answer"}
+{"id": "q079", "status": "ok", "measures": ["disbursements.first_disbursed_loan_amount"], "group_by": ["fiscal_year"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q065", "status": "ok", "measures": ["disbursements.loans_first_disbursed"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q212", "status": "unclear"}
+{"id": "q005", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["fiscal_year"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q129", "status": "ok", "measures": ["approvals.loans"], "group_by": ["fiscal_year"], "filters": [{"field": "business_age", "op": "is", "values": ["New, Less than 1 Year old"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q168", "status": "ok", "measures": ["approvals.loans", "approvals.gross_approved"], "group_by": [], "filters": [{"field": "is_franchise", "op": "is", "values": ["Y"]}, {"field": "project_state", "op": "is", "values": ["TX"]}], "period": {"kind": "fiscal_years", "from": 2021, "to": 2021}, "top": null}
+{"id": "q192", "status": "cannot_answer"}
+{"id": "q013", "status": "ok", "measures": ["approvals.jobs_supported"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2020, "to": 2020}, "top": null}
+{"id": "q200", "status": "cannot_answer"}
+{"id": "q145", "status": "cannot_answer"}
+{"id": "q042", "status": "ok", "measures": ["approvals.jobs_supported"], "group_by": [], "filters": [{"field": "industry_sector", "op": "is", "values": ["Manufacturing"]}, {"field": "project_state", "op": "is", "values": ["MI", "OH"]}], "period": {"kind": "fiscal_years", "from": 2019, "to": 2019}, "top": null}
+{"id": "q024", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "industry_sector", "op": "is", "values": ["Construction"]}, {"field": "project_state", "op": "is", "values": ["AZ", "NV"]}], "period": {"kind": "calendar_years", "from": 2020, "to": 2026}, "top": null}
+{"id": "q016", "status": "ok", "measures": ["approvals.loans", "approvals.gross_approved"], "group_by": [], "filters": [{"field": "project_state", "op": "is", "values": ["OH"]}], "period": {"kind": "calendar_years", "from": 2018, "to": 2018}, "top": null}

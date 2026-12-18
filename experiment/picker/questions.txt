@@ -1,0 +1,307 @@
+# Requests and the answers that count as right. Read by picker/score.py.
+#
+#   set | request | measures | group_by | filters | period | top
+#   + | measures | group_by | filters | period | top        another answer that also counts as right for the request above
+#
+# set: A = written by the person who wrote the catalog. B = written by a separate model that was told only what the data
+#      is about, never shown the catalog. B is used as it came, typos included.
+# measures: a = approvals, d = disbursements, p = payoffs, c = charge_offs. CANNOT = cannot_answer. UNCLEAR = unclear.
+# filters: field=value ^^ value && field!=value        period: all, cy 2021, cy 2019-2021, fy 2021, m 2024-01..2024-03, last 6 months
+# top: top 10, bottom 5, top * (any n the model chose, or none)
+# An answer is right when its query returns the same rows as one of these, so two ways of saying the same thing both count.
+
+# ---- A: plain ----
+A | How many loans were approved in Texas in 2021? | a.loans | - | project_state=TX | cy 2021 | -
+A | Total dollars approved in fiscal year 2019 | a.gross_approved | - | - | fy 2019 | -
+A | What's the SBA guaranteed amount for loans approved in California during FY2023? | a.sba_guaranteed | - | project_state=CA | fy 2023 | -
+A | number of loans approved by state | a.loans | project_state | - | all | -
+A | Show approved amount by fiscal year | a.gross_approved | fiscal_year | - | all | -
+A | How many loans has JPMorgan Chase made? | a.loans | - | lender=JPMorgan Chase Bank, National Association | all | -
+A | average loan size in Florida | a.avg_loan_size | - | project_state=FL | all | -
+A | Charge-off rate for loans approved in 2016 | a.charge_off_rate | - | - | cy 2016 | -
+A | How many loans were charged off in 2023? | c.loans_charged_off | - | - | cy 2023 | -
+A | How much was charged off during fiscal 2021? | c.amount_charged_off | - | - | fy 2021 | -
+A | Loans paid in full during 2022, how many? | p.loans_paid_off | - | - | cy 2022 | -
+A | count of loans first disbursed in March 2024 | d.loans_first_disbursed | - | - | m 2024-03..2024-03 | -
+A | How many jobs did FY2020 loans support? | a.jobs_supported | - | - | fy 2020 | -
+A | Average interest rate on loans approved in 2023 | a.avg_interest_rate | - | - | cy 2023 | -
+A | How many different lenders approved loans in FY2025? | a.lenders | - | - | fy 2025 | -
+A | loans and dollars approved in Ohio, 2018 | a.loans, a.gross_approved | - | project_state=OH | cy 2018 | -
+A | What is the average term of the loans we approved last fiscal year? | a.avg_term_months | - | - | fy 2025 | -
+A | total approved to partnerships | a.gross_approved | - | business_type=PARTNERSHIP | all | -
+A | How many cancelled loans were there among FY2022 approvals? | a.cancelled_loans | - | - | fy 2022 | -
+A | Guaranteed share of approved dollars by fiscal year | a.guaranteed_share | fiscal_year | - | all | -
+
+# ---- A: groups and filters ----
+A | Break down 2022 approvals by industry sector, count and amount | a.loans, a.gross_approved | industry_sector | - | cy 2022 | -
+A | Approved dollars by lender for restaurants and hotels in FY2024 | a.gross_approved | lender | industry_sector=Accommodation and Food Services | fy 2024 | -
+A | How many franchise loans were approved each calendar year? | a.loans | calendar_year | is_franchise=Y | all | -
+A | Number of approvals to construction businesses in Arizona and Nevada since 2020 | a.loans | - | industry_sector=Construction && project_state=AZ ^^ NV | cy 2020-2026 | -
+A | Dollar volume approved through SBA Express by fiscal year | a.gross_approved | fiscal_year | processing_method=SBA Express Program | all | -
+A | How many variable-rate loans over $2 million were approved in 2025? | a.loans | - | rate_type=V && loan_size_band=6. over $2M | cy 2025 | -
+A | Count of startup loans by state for FY2023 | a.loans | project_state | business_age=Startup, Loan Funds will Open Business | fy 2023 | -
+A | average loan size by business type, 2019 through 2021 | a.avg_loan_size | business_type | - | cy 2019-2021 | -
+A | Which loan size band has the most approvals? Show all bands. | a.loans | loan_size_band | - | all | -
+A | Approved amount for revolving lines vs term loans in fiscal 2022 | a.gross_approved | revolver | - | fy 2022 | -
+A | How many loans without collateral were approved in New York last year? | a.loans | - | collateral=N && project_state=NY | cy 2025 | -
+A | Loans sold on the secondary market, by fiscal year of approval, count and dollars | a.loans, a.gross_approved | fiscal_year | sold_secondary=Y | all | -
+A | Health care lending by Live Oak: number of loans and total approved | a.loans, a.gross_approved | - | lender=Live Oak Banking Company && industry_sector=Health Care and Social Assistance | all | -
+A | What did the Houston district office approve in FY2021, in dollars? | a.gross_approved | - | district_office=HOUSTON DISTRICT OFFICE | fy 2021 | -
+A | approvals by county for Georgia 2024 ($) | a.gross_approved | project_county | project_state=GA | cy 2024 | -
+A | How many loans went to businesses that changed ownership, by fiscal year? | a.loans | fiscal_year | business_age=Change of Ownership | all | -
+A | Number of loans approved to borrowers with a Texas mailing address | a.loans | - | borrower_state=TX | all | -
+A | Total approved by lenders headquartered in Utah, FY2020 to FY2022 | a.gross_approved | - | lender_state=UT | fy 2020-2022 | -
+A | How many loans did Ohio-based lenders make to businesses in Florida? | a.loans | - | lender_state=OH && project_state=FL | all | -
+A | Count of loans by franchise brand in 2023 | a.loans | franchise_name | - | cy 2023 | -
++ | a.loans | franchise_name | is_franchise=Y | cy 2023 | -
+A | Avg interest rate, fixed vs variable, by fiscal year | a.avg_interest_rate | fiscal_year, rate_type | - | all | -
+A | Jobs supported by manufacturing loans in Michigan and Ohio, FY2019 | a.jobs_supported | - | industry_sector=Manufacturing && project_state=MI ^^ OH | fy 2019 | -
+A | How many loans with terms longer than 20 years were approved in 2022? | a.loans | - | term_band=4. over 20 years | cy 2022 | -
+A | Dollars approved for loans between 350k and 1 million, by state, 2024 | a.gross_approved | project_state | loan_size_band=4. $350k to $1M | cy 2024 | -
+A | Number of loans approved excluding franchises in FY2024 | a.loans | - | is_franchise=N | fy 2024 | -
+A | Approved amount in 2023 for everything except SBA Express | a.gross_approved | - | processing_method!=SBA Express Program | cy 2023 | -
+A | How many Community Advantage loans were approved in total? | a.loans | - | processing_method=Community Advantage Initiative | all | -
++ | a.loans | - | processing_method=Community Advantage Initiative ^^ Community Advantage Recovery Loan ^^ Community Advantage International Trade ^^ Community Advantage RLOC | all | -
+A | How many loans went to sole proprietors in 2020? | a.loans | - | business_type=INDIVIDUAL | cy 2020 | -
+A | Lending to farms: total approved by fiscal year | a.gross_approved | fiscal_year | industry_sector=Agriculture, Forestry, Fishing and Hunting | all | -
+A | Wells Fargo vs Chase vs BofA: loans approved in 2015 | a.loans | lender | lender=Wells Fargo Bank National Association ^^ JPMorgan Chase Bank, National Association ^^ Bank of America, National Association | cy 2015 | -
+
+# ---- A: the other dates (charge-off, payoff, first disbursement) and how a year of lending turned out ----
+A | Charge-off dollars by state for 2023 | c.amount_charged_off | project_state | - | cy 2023 | -
+A | How many loans were charged off each fiscal year? | c.loans_charged_off | fiscal_year | - | all | -
+A | What was the average charge-off amount in 2020? | c.avg_charge_off | - | - | cy 2020 | -
+A | On average how long after approval do loans get charged off? | c.avg_months_to_charge_off | - | - | all | -
+A | Losses booked in Q2 2024 in the restaurant and lodging sector | c.amount_charged_off | - | industry_sector=Accommodation and Food Services | m 2024-04..2024-06 | -
+A | Charge-offs in the last 12 months by lender, top 10 by dollars | c.amount_charged_off | lender | - | last 12 months | top 10
+A | Of the loans approved in FY2015, how many ended up charged off? | a.charged_off_loans | - | - | fy 2015 | -
+A | Of the loans approved in FY2015, how many were paid off in full? | a.paid_in_full_loans | - | - | fy 2015 | -
+A | For loans approved in 2017, how much has been charged off so far, by state? | a.charge_off_amount | project_state | - | cy 2017 | -
+A | Charged-off amount as a share of the original approved amount, for charge-offs in 2022 | c.share_of_original_lost | - | - | cy 2022 | -
+A | Dollar loss rate on the FY2016 vintage | a.loss_rate_dollars | - | - | fy 2016 | -
+A | How many loans were paid off in 2021, by industry sector? | p.loans_paid_off | industry_sector | - | cy 2021 | -
+A | Average months from approval to payoff for loans paid off in fiscal 2023 | p.avg_months_to_payoff | - | - | fy 2023 | -
+A | Total original amount of loans that paid off in the last 6 months | p.paid_off_loan_amount | - | - | last 6 months | -
+A | How many loans got their first disbursement in FY2022? | d.loans_first_disbursed | - | - | fy 2022 | -
+A | Average days between approval and first disbursement, for loans first disbursed in 2023, by processing method | d.avg_days_to_disburse | processing_method | - | cy 2023 | -
+A | Disbursement activity by month for 2025: number of loans first disbursed | d.loans_first_disbursed | month | - | cy 2025 | -
+A | How many Huntington loans were charged off in 2019 through 2021? | c.loans_charged_off | - | lender=The Huntington National Bank | cy 2019-2021 | -
+A | charge offs by quarter since 2022 (count) | c.loans_charged_off | quarter | - | cy 2022-2026 | -
+A | Payoffs by calendar year for Texas, count and original amount | p.loans_paid_off, p.paid_off_loan_amount | calendar_year | project_state=TX | all | -
+A | Which states had the highest charge-off rate on loans approved between 2012 and 2015? Top 5. | a.charge_off_rate | project_state | - | cy 2012-2015 | top 5
+A | Charge-off rate by vintage (fiscal year of approval) | a.charge_off_rate | fiscal_year | - | all | -
+A | Charge-off rate for franchise vs non-franchise loans approved FY2014-FY2018 | a.charge_off_rate | is_franchise | - | fy 2014-2018 | -
+A | How many of the loans approved in 2021 have been disbursed? | a.disbursed_loans | - | - | cy 2021 | -
+A | Loans charged off in September 2026 | c.loans_charged_off | - | - | m 2026-09..2026-09 | -
+A | How much in charge-offs did we take in the last 90 days? | c.amount_charged_off | - | - | last 90 days | -
+A | Average charge-off size by loan size band, all time | c.avg_charge_off | loan_size_band | - | all | -
+A | The count of loans charged off in 2020 that were SBA Express | c.loans_charged_off | - | processing_method=SBA Express Program | cy 2020 | -
+A | first-disbursed loan amount by fiscal year | d.first_disbursed_loan_amount | fiscal_year | - | all | -
+A | Loans paid in full in FY2024 that were variable rate, how many? | p.loans_paid_off | - | rate_type=V | fy 2024 | -
+
+# ---- A: ways of saying a period ----
+A | How many loans were approved in Q1 2024? | a.loans | - | - | m 2024-01..2024-03 | -
+A | Total approved in the second half of 2023 | a.gross_approved | - | - | m 2023-07..2023-12 | -
+A | approvals count, last 3 months | a.loans | - | - | last 3 months | -
+A | Approved dollars year to date | a.gross_approved | - | - | cy 2026 | -
+A | Approved dollars fiscal year to date | a.gross_approved | - | - | fy 2026 | -
+A | How many loans did we approve this month? | a.loans | - | - | m 2026-09..2026-09 | -
+A | Loans approved between October 2019 and March 2020, by month | a.loans | month | - | m 2019-10..2020-03 | -
+A | Approved amount for the last five fiscal years, by fiscal year | a.gross_approved | fiscal_year | - | fy 2022-2026 | -
++ | a.gross_approved | fiscal_year | - | fy 2021-2025 | -
+A | How many loans were approved in the past 30 days? | a.loans | - | - | last 30 days | -
+A | Number of loans approved before 2015 | a.loans | - | - | cy 2009-2014 | -
+A | Loans approved in FY11 through FY13 in Puerto Rico | a.loans | - | project_state=PR | fy 2011-2013 | -
+A | Average loan size by quarter, 2024 and 2025 | a.avg_loan_size | quarter | - | cy 2024-2025 | -
+A | What was approved in the two years ending today, in dollars? | a.gross_approved | - | - | last 2 years | -
+A | count of approvals in calendar 2020 by month | a.loans | month | - | cy 2020 | -
+A | How many loans have been approved since the start of fiscal 2024? | a.loans | - | - | fy 2024-2026 | -
+
+# ---- A: top and bottom lists ----
+A | Top 10 lenders by number of loans in FY2023 | a.loans | lender | - | fy 2023 | top 10
+A | Which 5 states got the least approved money in 2022? | a.gross_approved | project_state | - | cy 2022 | bottom 5
+A | Top 20 detailed industries by approved dollars since 2020 | a.gross_approved | industry | - | cy 2020-2026 | top 20
+A | Largest franchise brands by loan count, top 15, all time | a.loans | franchise_name | is_franchise=Y | all | top 15
+A | Which district office approved the most dollars in the last 12 months? | a.gross_approved | district_office | - | last 12 months | top 1
+A | 3 sectors with the lowest average interest rate on 2025 approvals | a.avg_interest_rate | industry_sector | - | cy 2025 | bottom 3
+A | Top 10 counties in California by approved amount, FY2025 | a.gross_approved | project_county | project_state=CA | fy 2025 | top 10
+A | Rank lenders by dollars charged off in 2024 and give me the top 25 | c.amount_charged_off | lender | - | cy 2024 | top 25
+A | Which sector had the most payoffs in 2023? | p.loans_paid_off | industry_sector | - | cy 2023 | top 1
+A | Ten states with the most jobs supported by FY2024 approvals | a.jobs_supported | project_state | - | fy 2024 | top 10
+
+# ---- A: slang, short forms, nicknames ----
+A | originations count for the Empire State in FY22 | a.loans | - | project_state=NY | fy 2022 | -
+A | Whats the avg ticket for PLP deals in 2024 | a.avg_loan_size | - | processing_method=Preferred Lenders Program | cy 2024 | -
+A | sba exposure (guaranteed $) on loans approved to hotels & restaurants since 2021 | a.sba_guaranteed | - | industry_sector=Accommodation and Food Services | cy 2021-2026 | -
+A | how many loans did M&T do in 2019 | a.loans | - | lender=Manufacturers and Traders Trust Company | cy 2019 | -
+A | vintage 2018 default rate by sector (count basis) | a.charge_off_rate | industry_sector | - | cy 2018 | -
+A | writeoffs last fiscal yr, $ by state where the lender is based | c.amount_charged_off | lender_state | - | fy 2025 | -
+A | tenor on average for term loans vs revolvers approved 2022 | a.avg_term_months | revolver | - | cy 2022 | -
+A | How much was approved to individuals (not companies) in Vermont? | a.gross_approved | - | business_type=INDIVIDUAL && project_state=VT | all | -
+A | Number of healthcare loans by state approved FY2025 | a.loans | project_state | industry_sector=Health Care and Social Assistance | fy 2025 | -
+A | US Bank and PNC combined: approved dollars in 2021 | a.gross_approved | - | lender=U.S. Bank, National Association ^^ PNC Bank, National Association | cy 2021 | -
+A | How many loans under 50 thousand dollars were approved by Celtic Bank? | a.loans | - | loan_size_band=1. up to $50k && lender=Celtic Bank Corporation | all | -
+A | truckers and warehouses: charged off loans in 2023 and 2024 | c.loans_charged_off | - | industry_sector=Transportation and Warehousing | cy 2023-2024 | -
+A | Count of loans still waiting to be disbursed that were approved this fiscal year | a.loans | - | loan_status=COMMIT | fy 2026 | -
+A | How many Patriot Express loans from FY2012 eventually went bad? | a.charged_off_loans | - | processing_method=Patriot Express Loans | fy 2012 | -
+A | What % of the dollars approved in FY2013 has been lost? | a.loss_rate_dollars | - | - | fy 2013 | -
+A | Loans approved in Washington DC in 2022 | a.loans | - | project_state=DC | cy 2022 | -
+A | retail trade approvals in Guam and Puerto Rico, dollars, all years | a.gross_approved | - | industry_sector=Retail Trade && project_state=GU ^^ PR | all | -
+A | How many loans did Newtek approve in 2024? | a.loans | - | lender=Newtek Bank, National Association ^^ Newtek Small Business Finance, LLC | cy 2024 | -
++ | UNCLEAR
+A | time to cash: avg days approval to first disbursement for loans disbursed FY2025, by lender, 10 slowest | d.avg_days_to_disburse | lender | - | fy 2025 | top 10
+A | Guaranteed share by processing method, FY2024 | a.guaranteed_share | processing_method | - | fy 2024 | -
+A | number of lenders active in each state in 2025 | a.lenders | project_state | - | cy 2025 | -
+A | How many loans approved in 2014 are now paid in full, charged off, or cancelled? (three counts) | a.paid_in_full_loans, a.charged_off_loans, a.cancelled_loans | - | - | cy 2014 | -
++ | a.loans | loan_status | loan_status=P I F ^^ CHGOFF ^^ CANCLD | cy 2014 | -
+A | Loans by status for everything approved in FY2020 | a.loans | loan_status | - | fy 2020 | -
+A | Loans to businesses less than a year old, count by fiscal year | a.loans | fiscal_year | business_age=New, Less than 1 Year old | all | -
++ | a.loans | fiscal_year | business_age=New, Less than 1 Year old ^^ Startup, Loan Funds will Open Business | all | -
++ | UNCLEAR
+A | Export loans: how many approved under Export Express and International Trade since 2015 | a.loans | - | processing_method=Export Express ^^ International Trade Loans | cy 2015-2026 | -
+
+# ---- A: things the catalog does not have ----
+A | Average borrower credit score by state | CANNOT
+A | How many loans are 30+ days past due right now? | CANNOT
+A | Outstanding balance on the book as of today | CANNOT
+A | How many PPP loans did we make in 2020? | CANNOT
+A | Total interest income earned on loans approved in 2022 | CANNOT
+A | Loans to women-owned businesses by fiscal year | CANNOT
+A | Number of loans approved by zip code in Chicago | CANNOT
+A | How many loans did First Republic Bank approve in 2021? | CANNOT
+A | What will charge-offs be next year? | CANNOT
+A | Recoveries collected after charge-off in FY2023 | CANNOT
+A | Median loan size in 2024 | CANNOT
+A | Number of 504 loans approved in FY2023 | CANNOT
+A | Loans approved by congressional district | CANNOT
+A | How much was approved to borrowers aged over 60? | CANNOT
+A | Which loan officer approved the most loans? | CANNOT
+A | Total approved to businesses in Canada | CANNOT
+
+# ---- A: requests a person would have to ask about ----
+A | How are we doing in Ohio? | UNCLEAR
+A | Volume last year | UNCLEAR
+A | What's the rate in Texas? | UNCLEAR
+A | Compare the big banks | UNCLEAR
+A | Show me the numbers for restaurants | UNCLEAR
+A | charge-offs for 2020 | UNCLEAR
++ | c.loans_charged_off, c.amount_charged_off | - | - | cy 2020 | -
+A | Top lenders | UNCLEAR
+A | Is Texas better than California? | UNCLEAR
+A | Give me the performance of the 2015 book | UNCLEAR
+A | Average for Wells Fargo | UNCLEAR
+A | Loans for March | UNCLEAR
+A | How much did Huntington do? | a.gross_approved | - | lender=The Huntington National Bank | all | -
++ | UNCLEAR
+
+# ---- B: written without sight of the catalog ----
+B | How many 7(a) loans were approved in fiscal year 2019? | a.loans | - | - | fy 2019 | -
+B | total approved amount by state for FY2022 | a.gross_approved | project_state | - | fy 2022 | -
+B | chargeoffs by state 2023 | UNCLEAR
++ | c.loans_charged_off | project_state | - | cy 2023 | -
++ | c.amount_charged_off | project_state | - | cy 2023 | -
++ | c.loans_charged_off, c.amount_charged_off | project_state | - | cy 2023 | -
+B | What is the average ticket size of loans approved to restaurants since 2020? | a.avg_loan_size | - | industry_sector=Accommodation and Food Services | cy 2020-2026 | -
++ | CANNOT
++ | UNCLEAR
+B | top 10 lenders by gross approval dollars last fiscal year | a.gross_approved | lender | - | fy 2025 | top 10
+B | Can you show me the charge-off rate by approval year so I can see which vintages performed worst? | a.charge_off_rate | calendar_year | - | all | -
++ | a.charge_off_rate | fiscal_year | - | all | -
+B | how many loans r still open | a.loans | - | loan_status=EXEMPT | all | -
++ | a.loans | - | loan_status=EXEMPT ^^ COMMIT | all | -
+B | Average SBA guaranteed portion as a percent of the approved amount, by fiscal year | a.guaranteed_share | fiscal_year | - | all | -
+B | What is the default rate on the book? | a.charge_off_rate | - | - | all | -
++ | UNCLEAR
+B | I need the number of franchise loans approved in Texas in FY2021, with total dollars. | a.loans, a.gross_approved | - | is_franchise=Y && project_state=TX | fy 2021 | -
+B | Which SBA district office had the most approvals in the last 6 months? | a.loans | district_office | - | last 6 months | top 1
+B | average credit score of borrowers by lender | CANNOT
+B | loans by industry | a.loans | industry | - | all | -
++ | a.loans | industry_sector | - | all | -
++ | UNCLEAR
+B | Give me the 15 largest loans approved this fiscal year to date, with lender and borrower state. | CANNOT
+B | Total originations by quarter for fiscal 2024 | a.gross_approved | quarter | - | fy 2024 | -
++ | a.loans | quarter | - | fy 2024 | -
++ | a.loans, a.gross_approved | quarter | - | fy 2024 | -
++ | UNCLEAR
+B | how many loans were paid in full vs charged off for loans approved in 2015 | a.paid_in_full_loans, a.charged_off_loans | - | - | cy 2015 | -
++ | a.loans | loan_status | loan_status=P I F ^^ CHGOFF | cy 2015 | -
+B | Show me average interest rate for fixed vs variable loans approved since 2022. | a.avg_interest_rate | rate_type | - | cy 2022-2026 | -
+B | What percentage of loans in Florida were sold on the secondary market? | CANNOT
+B | How is the portfolio doing? | UNCLEAR
+B | Median term in months for loans approved in 2018 compared with 2023 | CANNOT
+B | charged off amount by lender top 20 all time | c.amount_charged_off | lender | - | all | top 20
++ | a.charge_off_amount | lender | - | all | top 20
+B | What share of loans have collateral, broken down by loan size band? | CANNOT
++ | a.loans | collateral, loan_size_band | - | all | -
+B | Number of loans cancelled before disbursement by fiscal year | a.cancelled_loans | fiscal_year | - | all | -
++ | a.loans | fiscal_year | loan_status=CANCLD | all | -
+B | Delinquency rate by lender for loans approved in 2022 | CANNOT
+B | jobs supported by state, FY2023, top 10 | a.jobs_supported | project_state | - | fy 2023 | top 10
+B | Which lenders based in California made the most loans to borrowers outside California? | a.loans | lender | lender_state=CA && borrower_state!=CA | all | top *
+B | Compare variable rate vs fixed rate charge-off rates for loans approved 2016-2019 | a.charge_off_rate | rate_type | - | cy 2016-2019 | -
+B | avg tenor of revolving lines vs term loans | a.avg_term_months | revolver | - | all | -
+B | How much did SBA pay out in guaranty purchases on defaulted loans in FY2020? | CANNOT
+B | what are our losses | UNCLEAR
++ | c.amount_charged_off | - | - | all | -
++ | a.charge_off_amount | - | - | all | -
+B | Please prepare a table for the board showing approvals, number of loans and average loan size for each of the last five fiscal years. | a.gross_approved, a.loans, a.avg_loan_size | fiscal_year | - | fy 2022-2026 | -
++ | a.gross_approved, a.loans, a.avg_loan_size | fiscal_year | - | fy 2021-2025 | -
++ | a.loans, a.avg_loan_size | fiscal_year | - | fy 2022-2026 | -
++ | a.loans, a.avg_loan_size | fiscal_year | - | fy 2021-2025 | -
+B | Count of loans to partnerships vs corporations vs individuals, since 2020 | a.loans | business_type | - | cy 2020-2026 | -
++ | a.loans | business_type | business_type=PARTNERSHIP ^^ CORPORATION ^^ INDIVIDUAL | cy 2020-2026 | -
+B | How many months on average between approval and first disbursement for loans approved in 2024? | CANNOT
+B | What is the profit margin of the businesses that received loans in Ohio? | CANNOT
+B | Loans approved Jan through Mar 2025 by industry, top 5 by dollars | a.gross_approved | industry | - | m 2025-01..2025-03 | top 5
++ | a.gross_approved | industry_sector | - | m 2025-01..2025-03 | top 5
+B | which county in Georgia has the highest total approved amt | a.gross_approved | project_county | project_state=GA | all | top 1
+B | Show new businesses (under 2 years old) approved by month for the last 12 months | a.loans | month | business_age=New Business or 2 years or less ^^ New, Less than 1 Year old ^^ Startup, Loan Funds will Open Business | last 12 months | -
++ | a.loans | month | business_age=New Business or 2 years or less ^^ New, Less than 1 Year old | last 12 months | -
++ | a.loans | month | business_age=New Business or 2 years or less | last 12 months | -
++ | UNCLEAR
+B | What is the average time from first disbursement to payoff for loans paid in full? | CANNOT
+B | How do our SBA 504 loans compare to the 7(a) loans? | CANNOT
+B | Lender with the highest charge-off rate among those with at least 500 loans approved | CANNOT
+B | top industries by chargeoff dollars | c.amount_charged_off | industry | - | all | top *
++ | c.amount_charged_off | industry_sector | - | all | top *
++ | a.charge_off_amount | industry | - | all | top *
++ | a.charge_off_amount | industry_sector | - | all | top *
+B | Whats the biggest loan ever approved | CANNOT
+B | total loans YTD vs same period last year | CANNOT
+B | How many borrowers missed a payment in 2024? | CANNOT
+B | Is the book getting riskier? | UNCLEAR
+B | average interest rate by lender state for FY2025 | a.avg_interest_rate | lender_state | - | fy 2025 | -
+B | Of loans approved in FY2012, what percent were eventually charged off, and what was the average amount charged off? | CANNOT
++ | a.charge_off_rate, a.charged_off_loans, a.charge_off_amount | - | - | fy 2012 | -
+B | numbr of loans under 150k by state 2022, sorted desc | a.loans | project_state | loan_size_band=1. up to $50k ^^ 2. $50k to $150k | cy 2022 | -
+B | What was the total secondary market sale volume by year? | CANNOT
++ | a.gross_approved | calendar_year | sold_secondary=Y | all | -
++ | a.gross_approved | fiscal_year | sold_secondary=Y | all | -
++ | UNCLEAR
+B | Which borrower state has the lowest average loan size? | a.avg_loan_size | borrower_state | - | all | bottom 1
+B | How much did lenders earn in fees on these loans? | CANNOT
+B | Give me approvals for the Seattle district office, by fiscal year, count and dollars | a.loans, a.gross_approved | fiscal_year | district_office=SEATTLE DISTRICT OFFICE | all | -
+B | percent of loans with a guaranty over 80% since 2021 | CANNOT
+B | Who are the biggest lenders? | UNCLEAR
++ | a.gross_approved | lender | - | all | top *
++ | a.loans | lender | - | all | top *
+B | Net recovery after charge-off by industry | CANNOT
+B | loans with term over 20 yrs approved last yr, how many and avg amount | a.loans, a.avg_loan_size | - | term_band=4. over 20 years | cy 2025 | -
++ | a.loans, a.avg_loan_size | - | term_band=4. over 20 years | fy 2025 | -
+B | Show me trends | UNCLEAR
+B | How many franchise loans were charged off, by franchise brand, FY2014 to FY2020? | c.loans_charged_off | franchise_name | is_franchise=Y | fy 2014-2020 | -
++ | c.loans_charged_off | franchise_name | - | fy 2014-2020 | -
++ | UNCLEAR
+B | total approvals Oct 2025 to Mar 2026 by month | a.gross_approved | month | - | m 2025-10..2026-03 | -
++ | a.loans | month | - | m 2025-10..2026-03 | -
++ | a.loans, a.gross_approved | month | - | m 2025-10..2026-03 | -
++ | UNCLEAR
+B | What is the average SBA guarantee fee paid per loan in 2023? | CANNOT
+B | Break down FY2023 approvals by delivery method and show which had the highest charge-off rate. | a.charge_off_rate, a.loans | processing_method | - | fy 2023 | -
++ | a.charge_off_rate, a.gross_approved | processing_method | - | fy 2023 | -
++ | a.charge_off_rate, a.loans, a.gross_approved | processing_method | - | fy 2023 | -
++ | a.charge_off_rate | processing_method | - | fy 2023 | -
+B | how many loans not yet disbursed as of today and what is the total amount | a.loans, a.gross_approved | - | loan_status=COMMIT | all | -
+B | Which loans should we be worried about? | UNCLEAR
+B | Average jobs supported per $1 million approved, by industry sector, last 3 fiscal years | CANNOT
++ | a.jobs_supported, a.gross_approved | industry_sector | - | fy 2024-2026 | -
++ | a.jobs_supported, a.gross_approved | industry_sector | - | fy 2023-2025 | -

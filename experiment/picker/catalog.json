@@ -1,0 +1,665 @@
+{
+ "as_of": "2026-09-30",
+ "datasets": {
+  "approvals": {
+   "date": "l.approval_date",
+   "meaning": "Loans counted by the date SBA approved them. One row per approved loan. Use it for anything about lending done in a period, and for how the loans approved in a period turned out later."
+  },
+  "disbursements": {
+   "date": "l.first_disbursement_date",
+   "meaning": "Loans counted by the date of their first disbursement. Only loans that have a first disbursement date."
+  },
+  "payoffs": {
+   "date": "l.paid_in_full_date",
+   "meaning": "Loans counted by the date they were paid in full. Only loans that have a paid-in-full date."
+  },
+  "charge_offs": {
+   "date": "l.charge_off_date",
+   "meaning": "Loans counted by the date they were charged off. Only loans that have a charge-off date. Use it for losses that happened in a period, whenever the loans were approved."
+  }
+ },
+ "measures": {
+  "approvals.loans": {
+   "meaning": "Number of loans approved",
+   "sql": "COUNT(*)",
+   "from": "stage1/measures.json"
+  },
+  "approvals.gross_approved": {
+   "meaning": "Total loan amount approved, in dollars",
+   "sql": "SUM(l.gross_approval)",
+   "from": "stage1/measures.json"
+  },
+  "approvals.sba_guaranteed": {
+   "meaning": "Part of the approved amount that SBA guarantees, in dollars",
+   "sql": "SUM(l.sba_guaranteed)",
+   "from": "stage1/measures.json"
+  },
+  "approvals.disbursed_loans": {
+   "meaning": "Loans whose status is marked as disbursed in the status table: paid in full, charged off, or still open",
+   "sql": "COALESCE(SUM(s.is_disbursed), 0)",
+   "from": "stage1/measures.json"
+  },
+  "approvals.charged_off_loans": {
+   "meaning": "Of the loans approved, how many have since been charged off",
+   "sql": "COALESCE(SUM(l.loan_status = 'CHGOFF'), 0)",
+   "from": "stage1/measures.json"
+  },
+  "approvals.charge_off_amount": {
+   "meaning": "Of the loans approved, the total balance since charged off, in dollars",
+   "sql": "COALESCE(SUM(l.charge_off_amount), 0)",
+   "from": "stage1/measures.json"
+  },
+  "approvals.charge_off_rate": {
+   "meaning": "Loans charged off as a percentage of loans disbursed; blank when none were disbursed",
+   "sql": "100e0 * (COALESCE(SUM(l.loan_status = 'CHGOFF'), 0)) / NULLIF((COALESCE(SUM(s.is_disbursed), 0)), 0)",
+   "from": "stage1/measures.json"
+  },
+  "approvals.avg_loan_size": {
+   "meaning": "Average approved amount per loan, in dollars",
+   "sql": "AVG(l.gross_approval)",
+   "from": "picker/pick.py"
+  },
+  "approvals.guaranteed_share": {
+   "meaning": "SBA-guaranteed amount as a percentage of the approved amount",
+   "sql": "100e0 * SUM(l.sba_guaranteed) / NULLIF(SUM(l.gross_approval), 0)",
+   "from": "picker/pick.py"
+  },
+  "approvals.loss_rate_dollars": {
+   "meaning": "Amount charged off as a percentage of the amount approved (a dollar rate, not a count rate)",
+   "sql": "100e0 * COALESCE(SUM(l.charge_off_amount), 0) / NULLIF(SUM(l.gross_approval), 0)",
+   "from": "picker/pick.py"
+  },
+  "approvals.paid_in_full_loans": {
+   "meaning": "Of the loans approved, how many are now paid in full",
+   "sql": "COALESCE(SUM(l.loan_status = 'P I F'), 0)",
+   "from": "picker/pick.py"
+  },
+  "approvals.cancelled_loans": {
+   "meaning": "Of the loans approved, how many were cancelled",
+   "sql": "COALESCE(SUM(l.loan_status = 'CANCLD'), 0)",
+   "from": "picker/pick.py"
+  },
+  "approvals.jobs_supported": {
+   "meaning": "Total jobs supported, as reported on the loans",
+   "sql": "COALESCE(SUM(l.jobs_supported), 0)",
+   "from": "picker/pick.py"
+  },
+  "approvals.avg_interest_rate": {
+   "meaning": "Average initial interest rate, in percent",
+   "sql": "AVG(l.interest_rate)",
+   "from": "picker/pick.py"
+  },
+  "approvals.avg_term_months": {
+   "meaning": "Average loan term, in months",
+   "sql": "AVG(l.term_months)",
+   "from": "picker/pick.py"
+  },
+  "approvals.lenders": {
+   "meaning": "Number of different lenders",
+   "sql": "COUNT(DISTINCT l.lender)",
+   "from": "picker/pick.py"
+  },
+  "disbursements.loans_first_disbursed": {
+   "meaning": "Number of loans first disbursed",
+   "sql": "COUNT(*)",
+   "from": "picker/pick.py"
+  },
+  "disbursements.first_disbursed_loan_amount": {
+   "meaning": "Approved amount of the loans first disbursed, in dollars (the data has no disbursed-dollar figure)",
+   "sql": "SUM(l.gross_approval)",
+   "from": "picker/pick.py"
+  },
+  "disbursements.avg_days_to_disburse": {
+   "meaning": "Average days from approval to first disbursement",
+   "sql": "AVG(DATEDIFF(l.first_disbursement_date, l.approval_date))",
+   "from": "picker/pick.py"
+  },
+  "payoffs.loans_paid_off": {
+   "meaning": "Number of loans paid in full",
+   "sql": "COUNT(*)",
+   "from": "picker/pick.py"
+  },
+  "payoffs.paid_off_loan_amount": {
+   "meaning": "Approved amount of the loans paid in full, in dollars",
+   "sql": "SUM(l.gross_approval)",
+   "from": "picker/pick.py"
+  },
+  "payoffs.avg_months_to_payoff": {
+   "meaning": "Average months from approval to being paid in full",
+   "sql": "AVG(TIMESTAMPDIFF(MONTH, l.approval_date, l.paid_in_full_date))",
+   "from": "picker/pick.py"
+  },
+  "charge_offs.loans_charged_off": {
+   "meaning": "Number of loans charged off",
+   "sql": "COUNT(*)",
+   "from": "picker/pick.py"
+  },
+  "charge_offs.amount_charged_off": {
+   "meaning": "Total balance charged off, in dollars",
+   "sql": "COALESCE(SUM(l.charge_off_amount), 0)",
+   "from": "picker/pick.py"
+  },
+  "charge_offs.avg_charge_off": {
+   "meaning": "Average balance charged off per charged-off loan, in dollars",
+   "sql": "AVG(l.charge_off_amount)",
+   "from": "picker/pick.py"
+  },
+  "charge_offs.avg_months_to_charge_off": {
+   "meaning": "Average months from approval to charge-off",
+   "sql": "AVG(TIMESTAMPDIFF(MONTH, l.approval_date, l.charge_off_date))",
+   "from": "picker/pick.py"
+  },
+  "charge_offs.share_of_original_lost": {
+   "meaning": "Amount charged off as a percentage of what those loans were approved for",
+   "sql": "100e0 * COALESCE(SUM(l.charge_off_amount), 0) / NULLIF(SUM(l.gross_approval), 0)",
+   "from": "picker/pick.py"
+  }
+ },
+ "fields": {
+  "project_state": {
+   "meaning": "State where the business is located. This is what \"state\" means when nothing else is said.",
+   "sql": "l.project_state",
+   "values": {
+    "AK": "",
+    "AL": "",
+    "AR": "",
+    "AS": "",
+    "AZ": "",
+    "CA": "",
+    "CO": "",
+    "CT": "",
+    "DC": "",
+    "DE": "",
+    "FL": "",
+    "FM": "",
+    "GA": "",
+    "GU": "",
+    "HI": "",
+    "IA": "",
+    "ID": "",
+    "IL": "",
+    "IN": "",
+    "Istanbul": "",
+    "KS": "",
+    "KY": "",
+    "LA": "",
+    "MA": "",
+    "MD": "",
+    "ME": "",
+    "MH": "",
+    "MI": "",
+    "MN": "",
+    "MO": "",
+    "MP": "",
+    "MS": "",
+    "MT": "",
+    "NC": "",
+    "ND": "",
+    "NE": "",
+    "NH": "",
+    "NJ": "",
+    "NM": "",
+    "NV": "",
+    "NY": "",
+    "OH": "",
+    "OK": "",
+    "ON": "",
+    "OR": "",
+    "PA": "",
+    "PR": "",
+    "RI": "",
+    "SC": "",
+    "SD": "",
+    "TN": "",
+    "TX": "",
+    "UT": "",
+    "VA": "",
+    "VI": "",
+    "VT": "",
+    "WA": "",
+    "WI": "",
+    "WV": "",
+    "WY": ""
+   }
+  },
+  "borrower_state": {
+   "meaning": "State in the borrower's mailing address",
+   "sql": "l.borrower_state",
+   "values": {
+    "AK": "",
+    "AL": "",
+    "AR": "",
+    "AS": "",
+    "AZ": "",
+    "CA": "",
+    "CO": "",
+    "CT": "",
+    "DC": "",
+    "DE": "",
+    "FL": "",
+    "FM": "",
+    "GA": "",
+    "GU": "",
+    "HI": "",
+    "IA": "",
+    "ID": "",
+    "IL": "",
+    "IN": "",
+    "Istanbul": "",
+    "KS": "",
+    "KY": "",
+    "LA": "",
+    "MA": "",
+    "MD": "",
+    "ME": "",
+    "MH": "",
+    "MI": "",
+    "MN": "",
+    "MO": "",
+    "MP": "",
+    "MS": "",
+    "MT": "",
+    "NC": "",
+    "ND": "",
+    "NE": "",
+    "NH": "",
+    "NJ": "",
+    "NM": "",
+    "NV": "",
+    "NY": "",
+    "OH": "",
+    "OK": "",
+    "ON": "",
+    "OR": "",
+    "PA": "",
+    "PR": "",
+    "RI": "",
+    "SC": "",
+    "SD": "",
+    "TN": "",
+    "TX": "",
+    "UT": "",
+    "VA": "",
+    "VI": "",
+    "VT": "",
+    "WA": "",
+    "WI": "",
+    "WV": "",
+    "WY": ""
+   }
+  },
+  "lender_state": {
+   "meaning": "State where the lender is based",
+   "sql": "l.lender_state",
+   "values": {
+    "AK": "",
+    "AL": "",
+    "AR": "",
+    "AS": "",
+    "AZ": "",
+    "CA": "",
+    "CO": "",
+    "CT": "",
+    "DC": "",
+    "DE": "",
+    "FL": "",
+    "FM": "",
+    "GA": "",
+    "GU": "",
+    "HI": "",
+    "IA": "",
+    "ID": "",
+    "IL": "",
+    "IN": "",
+    "Istanbul": "",
+    "KS": "",
+    "KY": "",
+    "LA": "",
+    "MA": "",
+    "MD": "",
+    "ME": "",
+    "MH": "",
+    "MI": "",
+    "MN": "",
+    "MO": "",
+    "MP": "",
+    "MS": "",
+    "MT": "",
+    "NC": "",
+    "ND": "",
+    "NE": "",
+    "NH": "",
+    "NJ": "",
+    "NM": "",
+    "NV": "",
+    "NY": "",
+    "OH": "",
+    "OK": "",
+    "ON": "",
+    "OR": "",
+    "PA": "",
+    "PR": "",
+    "RI": "",
+    "SC": "",
+    "SD": "",
+    "TN": "",
+    "TX": "",
+    "UT": "",
+    "VA": "",
+    "VI": "",
+    "VT": "",
+    "WA": "",
+    "WI": "",
+    "WV": "",
+    "WY": ""
+   }
+  },
+  "district_office": {
+   "meaning": "SBA district office for the loan",
+   "sql": "l.district_office",
+   "values": {
+    "ALABAMA DISTRICT OFFICE": "",
+    "ALASKA DISTRICT OFFICE": "",
+    "ARIZONA DISTRICT OFFICE": "",
+    "ARKANSAS DISTRICT OFFICE": "",
+    "BALTIMORE DISTRICT OFFICE": "",
+    "BOISE DISTRICT OFFICE": "",
+    "BUFFALO DISTRICT OFFICE": "",
+    "COLORADO DISTRICT OFFICE": "",
+    "COLUMBUS DISTRICT OFFICE": "",
+    "CONNECTICUT DISTRICT OFFICE": "",
+    "DALLAS / FT WORTH DISTRICT OFFICE": "",
+    "DELAWARE DISTRICT OFFICE": "",
+    "DES MOINES DISTRICT OFFICE": "",
+    "EL PASO DISTRICT OFFICE": "",
+    "FRESNO DISTRICT OFFICE": "",
+    "GEORGIA DISTRICT OFFICE": "",
+    "HAWAII DISTRICT OFFICE": "",
+    "HOUSTON DISTRICT OFFICE": "",
+    "ILLINOIS DISTRICT OFFICE": "",
+    "INDIANA DISTRICT OFFICE": "",
+    "KANSAS CITY DISTRICT OFFICE": "",
+    "KENTUCKY DISTRICT OFFICE": "",
+    "LOS ANGELES DISTRICT OFFICE": "",
+    "LOUISIANA DISTRICT OFFICE": "",
+    "LOWER RIO GRANDE VALLEY DISTRICT OFFICE": "",
+    "LUBBOCK DISTRICT OFFICE": "",
+    "MAINE DISTRICT OFFICE": "",
+    "MASSACHUSETTS DISTRICT OFFICE": "",
+    "MICHIGAN DISTRICT OFFICE": "",
+    "MINNESOTA DISTRICT OFFICE": "",
+    "MISSISSIPPI DISTRICT OFFICE": "",
+    "MONTANA DISTRICT OFFICE": "",
+    "NEBRASKA DISTRICT OFFICE": "",
+    "NEVADA DISTRICT OFFICE": "",
+    "NEW HAMPSHIRE DISTRICT OFFICE": "",
+    "NEW JERSEY DISTRICT OFFICE": "",
+    "NEW MEXICO DISTRICT OFFICE": "",
+    "NEW YORK DISTRICT OFFICE": "",
+    "NORTH CAROLINA DISTRICT OFFICE": "",
+    "NORTH DAKOTA DISTRICT OFFICE": "",
+    "NORTH FLORIDA DISTRICT OFFICE": "",
+    "OKLAHOMA DISTRICT OFFICE": "",
+    "PHILADELPHIA DISTRICT OFFICE": "",
+    "PITTSBURGH DISTRICT OFFICE": "",
+    "PORTLAND DISTRICT OFFICE": "",
+    "PUERTO RICO AND USVI DISTRICT OFFICE": "",
+    "RHODE ISLAND DISTRICT OFFICE": "",
+    "RICHMOND DISTRICT OFFICE": "",
+    "SACRAMENTO DISTRICT OFFICE": "",
+    "SAN ANTONIO DISTRICT OFFICE": "",
+    "SAN DIEGO DISTRICT OFFICE": "",
+    "SAN FRANCISCO DISTRICT OFFICE": "",
+    "SANTA ANA DISTRICT OFFICE": "",
+    "SEATTLE DISTRICT OFFICE": "",
+    "SOUTH CAROLINA DISTRICT OFFICE": "",
+    "SOUTH DAKOTA DISTRICT OFFICE": "",
+    "SOUTH FLORIDA DISTRICT OFFICE": "",
+    "ST. LOUIS DISTRICT OFFICE": "",
+    "SYRACUSE DISTRICT OFFICE": "",
+    "TENNESSEE DISTRICT OFFICE": "",
+    "UTAH DISTRICT OFFICE": "",
+    "VERMONT DISTRICT OFFICE": "",
+    "WASHINGTON DISTRICT OFFICE": "",
+    "WEST VIRGINIA DISTRICT OFFICE": "",
+    "WICHITA DISTRICT OFFICE": "",
+    "WISCONSIN DISTRICT OFFICE": "",
+    "WYOMING DISTRICT OFFICE": ""
+   }
+  },
+  "project_county": {
+   "meaning": "County where the business is located",
+   "sql": "l.project_county",
+   "values": null
+  },
+  "lender": {
+   "meaning": "Name of the lender. Can be filtered only to the 30 largest lenders listed.",
+   "sql": "l.lender",
+   "values": {
+    "The Huntington National Bank": "",
+    "Wells Fargo Bank National Association": "",
+    "U.S. Bank, National Association": "",
+    "JPMorgan Chase Bank, National Association": "",
+    "TD Bank, National Association": "",
+    "Manufacturers and Traders Trust Company": "",
+    "PNC Bank, National Association": "",
+    "Live Oak Banking Company": "",
+    "Northeast Bank": "",
+    "Newtek Bank, National Association": "",
+    "Celtic Bank Corporation": "",
+    "BayFirst National Bank": "",
+    "KeyBank National Association": "",
+    "Readycap Lending, LLC": "",
+    "Columbia Bank": "",
+    "Zions Bancorporation, National Association": "",
+    "Eastern Bank": "",
+    "Truist Bank": "",
+    "Bank of Hope": "",
+    "Newtek Small Business Finance, LLC": "",
+    "Fifth Third Bank": "",
+    "United Midwest Savings Bank National Association": "",
+    "Bank of America, National Association": "",
+    "Byline Bank": "",
+    "Santander Bank, National Association": "",
+    "VelocitySBA, LLC": "",
+    "Citizens Bank, National Association": "",
+    "Beacon Bank and Trust": "",
+    "First Financial Bank": "",
+    "Enterprise Bank & Trust": ""
+   }
+  },
+  "industry_sector": {
+   "meaning": "Broad industry group (NAICS sector)",
+   "sql": "l.industry_sector",
+   "values": {
+    "Accommodation and Food Services": "",
+    "Administrative and Support and Waste Management Services": "",
+    "Agriculture, Forestry, Fishing and Hunting": "",
+    "Arts, Entertainment, and Recreation": "",
+    "Construction": "",
+    "Educational Services": "",
+    "Finance and Insurance": "",
+    "Health Care and Social Assistance": "",
+    "Information": "",
+    "Management of Companies and Enterprises": "",
+    "Manufacturing": "",
+    "Mining, Quarrying, and Oil and Gas Extraction": "",
+    "Other Services (except Public Administration)": "",
+    "Professional, Scientific, and Technical Services": "",
+    "Public Administration": "",
+    "Real Estate and Rental and Leasing": "",
+    "Retail Trade": "",
+    "Transportation and Warehousing": "",
+    "Utilities": "",
+    "Wholesale Trade": ""
+   }
+  },
+  "industry": {
+   "meaning": "Detailed industry (NAICS description), over 1,000 values",
+   "sql": "l.industry",
+   "values": null
+  },
+  "is_franchise": {
+   "meaning": "Whether the business is a franchise",
+   "sql": "l.is_franchise",
+   "values": {
+    "Y": "yes",
+    "N": "no"
+   }
+  },
+  "franchise_name": {
+   "meaning": "Franchise brand",
+   "sql": "l.franchise_name",
+   "values": null
+  },
+  "business_type": {
+   "meaning": "Legal form of the business",
+   "sql": "l.business_type",
+   "values": {
+    "CORPORATION": "",
+    "INDIVIDUAL": "",
+    "PARTNERSHIP": ""
+   }
+  },
+  "business_age": {
+   "meaning": "Age of the business as recorded on the loan. The categories overlap because the form changed over the years.",
+   "sql": "l.business_age",
+   "values": {
+    "Change of Ownership": "",
+    "Existing or more than 2 years old": "",
+    "Existing, 5 or more years": "",
+    "Less than 3 years old but at least 2": "",
+    "Less than 4 years old but at least 3": "",
+    "Less than 5 years old but at least 4": "",
+    "New Business or 2 years or less": "",
+    "New, Less than 1 Year old": "",
+    "Startup, Loan Funds will Open Business": "",
+    "Unanswered": ""
+   }
+  },
+  "processing_method": {
+   "meaning": "SBA programme or delivery method the loan went through",
+   "sql": "l.processing_method",
+   "values": {
+    "SBA Express Program": "",
+    "Preferred Lenders Program": "",
+    "7a General": "",
+    "Small Loan Advantage Initiative": "",
+    "Community Advantage Initiative": "",
+    "Patriot Express Loans": "",
+    "Community Express": "",
+    "Working Capital CAPLine": "",
+    "Rural Loan Initiative": "",
+    "International Trade Loans": "",
+    "Certified Lenders Program": "",
+    "Gulf Opportunity Pilot Loan Program": "",
+    "Export Express": "",
+    "7a with EWCP": "",
+    "Preferred Lenders with EWCP": "",
+    "Contract CAPLine": "",
+    "Seasonal CAPLine": "",
+    "Builders CAPLine": "",
+    "7(a) WCP": "",
+    "Dealer Floor Plan Loans": "",
+    "Community Advantage Recovery Loan": "",
+    "Preferred Lenders with WCP": "",
+    "Small Asset Base Line of Credit (CAPLine)": "",
+    "PLP MARC": "",
+    "Community Advantage International Trade": "",
+    "MARC 7a General": "",
+    "Export Import Harmonization  (EXIM)": "",
+    "Community Advantage RLOC": "",
+    "Certified Lenders Program with EWCP": "",
+    "SBA Express Bridge Loan": ""
+   }
+  },
+  "loan_status": {
+   "meaning": "Current status of the loan",
+   "sql": "l.loan_status",
+   "values": {
+    "P I F": "paid in full",
+    "CHGOFF": "charged off",
+    "CANCLD": "cancelled",
+    "COMMIT": "approved, not yet disbursed",
+    "EXEMPT": "disbursed and still open"
+   }
+  },
+  "rate_type": {
+   "meaning": "Fixed or variable interest rate",
+   "sql": "l.rate_type",
+   "values": {
+    "F": "fixed",
+    "V": "variable"
+   }
+  },
+  "revolver": {
+   "meaning": "Whether the loan is a revolving line of credit (no = term loan)",
+   "sql": "l.revolver",
+   "values": {
+    "Y": "yes",
+    "N": "no"
+   }
+  },
+  "collateral": {
+   "meaning": "Whether the loan has collateral",
+   "sql": "l.collateral",
+   "values": {
+    "Y": "yes",
+    "N": "no"
+   }
+  },
+  "sold_secondary": {
+   "meaning": "Whether the loan was sold on the secondary market. Only \"yes\" is recorded reliably.",
+   "sql": "l.sold_secondary",
+   "values": {
+    "Y": "yes"
+   }
+  },
+  "loan_size_band": {
+   "meaning": "Approved amount, in bands",
+   "sql": "l.loan_size_band",
+   "values": {
+    "1. up to $50k": "",
+    "2. $50k to $150k": "",
+    "3. $150k to $350k": "",
+    "4. $350k to $1M": "",
+    "5. $1M to $2M": "",
+    "6. over $2M": ""
+   }
+  },
+  "term_band": {
+   "meaning": "Loan term, in bands",
+   "sql": "l.term_band",
+   "values": {
+    "1. up to 5 years": "",
+    "2. 5 to 10 years": "",
+    "3. 10 to 20 years": "",
+    "4. over 20 years": ""
+   }
+  },
+  "fiscal_year": {
+   "meaning": "SBA fiscal year of the dataset's date (FY2021 is 1 Oct 2020 to 30 Sep 2021)",
+   "sql": "YEAR({d}) + (MONTH({d}) >= 10)",
+   "values": null,
+   "time": true
+  },
+  "calendar_year": {
+   "meaning": "Calendar year of the dataset's date",
+   "sql": "YEAR({d})",
+   "values": null,
+   "time": true
+  },
+  "quarter": {
+   "meaning": "Calendar quarter of the dataset's date, like 2024-Q1",
+   "sql": "CONCAT(YEAR({d}), '-Q', QUARTER({d}))",
+   "values": null,
+   "time": true
+  },
+  "month": {
+   "meaning": "Month of the dataset's date, like 2024-03",
+   "sql": "DATE_FORMAT({d}, '%Y-%m')",
+   "values": null,
+   "time": true
+  }
+ }
+}

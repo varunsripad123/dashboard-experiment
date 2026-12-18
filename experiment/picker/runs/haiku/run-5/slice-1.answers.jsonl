@@ -1,0 +1,56 @@
+{"id": "q121", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "project_state", "op": "is", "values": ["DC"]}], "period": {"kind": "calendar_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q222", "status": "cannot_answer"}
+{"id": "q105", "status": "ok", "measures": ["approvals.jobs_supported"], "group_by": ["project_state"], "filters": [], "period": {"kind": "fiscal_years", "from": 2024, "to": 2024}, "top": {"n": 10, "order": "highest"}}
+{"id": "q186", "status": "ok", "measures": ["approvals.avg_term_months"], "group_by": ["revolver"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q134", "status": "cannot_answer"}
+{"id": "q070", "status": "ok", "measures": ["payoffs.loans_paid_off", "payoffs.paid_off_loan_amount"], "group_by": ["calendar_year"], "filters": [{"field": "project_state", "op": "is", "values": ["TX"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q200", "status": "cannot_answer"}
+{"id": "q082", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [], "period": {"kind": "months", "from": "2023-07", "to": "2023-12"}, "top": null}
+{"id": "q038", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [{"field": "lender_state", "op": "is", "values": ["UT"]}], "period": {"kind": "fiscal_years", "from": 2020, "to": 2022}, "top": null}
+{"id": "q019", "status": "ok", "measures": ["approvals.cancelled_loans"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q165", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "loan_status", "op": "is", "values": ["EXEMPT"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q202", "status": "cannot_answer"}
+{"id": "q022", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["lender"], "filters": [{"field": "industry_sector", "op": "is", "values": ["Accommodation and Food Services"]}], "period": {"kind": "fiscal_years", "from": 2024, "to": 2024}, "top": null}
+{"id": "q207", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["calendar_year"], "filters": [{"field": "sold_secondary", "op": "is", "values": ["Y"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q065", "status": "ok", "measures": ["disbursements.loans_first_disbursed"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q178", "status": "cannot_answer"}
+{"id": "q100", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["district_office"], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 12}, "top": {"n": 1, "order": "highest"}}
+{"id": "q024", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "industry_sector", "op": "is", "values": ["Construction"]}, {"field": "project_state", "op": "is", "values": ["AZ", "NV"]}], "period": {"kind": "calendar_years", "from": 2020, "to": 2026}, "top": null}
+{"id": "q132", "status": "cannot_answer"}
+{"id": "q191", "status": "cannot_answer"}
+{"id": "q162", "status": "cannot_answer"}
+{"id": "q175", "status": "ok", "measures": ["approvals.avg_interest_rate"], "group_by": ["rate_type"], "filters": [], "period": {"kind": "calendar_years", "from": 2022, "to": 2026}, "top": null}
+{"id": "q144", "status": "cannot_answer"}
+{"id": "q221", "status": "unclear"}
+{"id": "q004", "status": "ok", "measures": ["approvals.loans"], "group_by": ["project_state"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q158", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [{"field": "lender", "op": "is", "values": ["The Huntington National Bank"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q007", "status": "ok", "measures": ["approvals.avg_loan_size"], "group_by": [], "filters": [{"field": "project_state", "op": "is", "values": ["FL"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q026", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "rate_type", "op": "is", "values": ["V"]}, {"field": "loan_size_band", "op": "is", "values": ["6. over $2M"]}], "period": {"kind": "calendar_years", "from": 2025, "to": 2025}, "top": null}
+{"id": "q087", "status": "ok", "measures": ["approvals.loans"], "group_by": ["month"], "filters": [], "period": {"kind": "months", "from": "2019-10", "to": "2020-03"}, "top": null}
+{"id": "q027", "status": "ok", "measures": ["approvals.loans"], "group_by": ["project_state"], "filters": [{"field": "business_age", "op": "is", "values": ["Startup, Loan Funds will Open Business"]}], "period": {"kind": "fiscal_years", "from": 2023, "to": 2023}, "top": null}
+{"id": "q152", "status": "ok", "measures": ["charge_offs.loans_charged_off", "charge_offs.amount_charged_off"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2020, "to": 2020}, "top": null}
+{"id": "q204", "status": "ok", "measures": ["approvals.avg_interest_rate"], "group_by": ["lender_state"], "filters": [], "period": {"kind": "fiscal_years", "from": 2025, "to": 2025}, "top": null}
+{"id": "q109", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "lender", "op": "is", "values": ["Manufacturers and Traders Trust Company"]}], "period": {"kind": "calendar_years", "from": 2019, "to": 2019}, "top": null}
+{"id": "q150", "status": "unclear"}
+{"id": "q058", "status": "ok", "measures": ["approvals.paid_in_full_loans"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2015, "to": 2015}, "top": null}
+{"id": "q173", "status": "cannot_answer"}
+{"id": "q113", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [{"field": "business_type", "op": "is", "values": ["INDIVIDUAL"]}, {"field": "project_state", "op": "is", "values": ["VT"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q008", "status": "ok", "measures": ["approvals.charge_off_rate"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2016, "to": 2016}, "top": null}
+{"id": "q009", "status": "ok", "measures": ["charge_offs.loans_charged_off"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2023, "to": 2023}, "top": null}
+{"id": "q049", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["fiscal_year"], "filters": [{"field": "industry_sector", "op": "is", "values": ["Agriculture, Forestry, Fishing and Hunting"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q074", "status": "ok", "measures": ["approvals.disbursed_loans"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2021, "to": 2021}, "top": null}
+{"id": "q005", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["fiscal_year"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q131", "status": "cannot_answer"}
+{"id": "q187", "status": "cannot_answer"}
+{"id": "q079", "status": "ok", "measures": ["disbursements.first_disbursed_loan_amount"], "group_by": ["fiscal_year"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q013", "status": "ok", "measures": ["approvals.jobs_supported"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2020, "to": 2020}, "top": null}
+{"id": "q153", "status": "unclear"}
+{"id": "q167", "status": "ok", "measures": ["approvals.charge_off_rate"], "group_by": [], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q068", "status": "ok", "measures": ["charge_offs.loans_charged_off"], "group_by": [], "filters": [{"field": "lender", "op": "is", "values": ["The Huntington National Bank"]}], "period": {"kind": "calendar_years", "from": 2019, "to": 2021}, "top": null}
+{"id": "q015", "status": "ok", "measures": ["approvals.lenders"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2025, "to": 2025}, "top": null}
+{"id": "q149", "status": "unclear"}
+{"id": "q054", "status": "ok", "measures": ["charge_offs.avg_months_to_charge_off"], "group_by": [], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q032", "status": "ok", "measures": ["approvals.loans", "approvals.gross_approved"], "group_by": ["fiscal_year"], "filters": [{"field": "sold_secondary", "op": "is", "values": ["Y"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q141", "status": "cannot_answer"}
+{"id": "q147", "status": "unclear"}
+{"id": "q203", "status": "unclear"}

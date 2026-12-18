@@ -1,0 +1,56 @@
+{"id":"q158","status":"ok","measures":["approvals.gross_approved"],"group_by":[],"filters":[{"field":"lender","op":"is","values":["The Huntington National Bank"]}],"period":{"kind":"all"},"top":null}
+{"id":"q085","status":"ok","measures":["approvals.gross_approved"],"group_by":[],"filters":[],"period":{"kind":"fiscal_years","from":2026,"to":2026},"top":null}
+{"id":"q103","status":"ok","measures":["charge_offs.amount_charged_off"],"group_by":["lender"],"filters":[],"period":{"kind":"calendar_years","from":2024,"to":2024},"top":{"n":25,"order":"highest"}}
+{"id":"q096","status":"ok","measures":["approvals.loans"],"group_by":["lender"],"filters":[],"period":{"kind":"fiscal_years","from":2023,"to":2023},"top":{"n":10,"order":"highest"}}
+{"id":"q097","status":"ok","measures":["approvals.gross_approved"],"group_by":["project_state"],"filters":[],"period":{"kind":"calendar_years","from":2022,"to":2022},"top":{"n":5,"order":"lowest"}}
+{"id":"q035","status":"ok","measures":["approvals.gross_approved"],"group_by":["project_county"],"filters":[{"field":"project_state","op":"is","values":["GA"]}],"period":{"kind":"calendar_years","from":2024,"to":2024},"top":null}
+{"id":"q095","status":"ok","measures":["approvals.loans"],"group_by":[],"filters":[],"period":{"kind":"fiscal_years","from":2024,"to":2026},"top":null}
+{"id":"q147","status":"unclear"}
+{"id":"q092","status":"ok","measures":["approvals.avg_loan_size"],"group_by":["quarter"],"filters":[],"period":{"kind":"calendar_years","from":2024,"to":2025},"top":null}
+{"id":"q187","status":"cannot_answer"}
+{"id":"q087","status":"ok","measures":["approvals.loans"],"group_by":["month"],"filters":[],"period":{"kind":"months","from":"2019-10","to":"2020-03"},"top":null}
+{"id":"q179","status":"ok","measures":["charge_offs.amount_charged_off"],"group_by":["lender"],"filters":[],"period":{"kind":"all"},"top":{"n":20,"order":"highest"}}
+{"id":"q208","status":"ok","measures":["approvals.avg_loan_size"],"group_by":["borrower_state"],"filters":[],"period":{"kind":"all"},"top":{"n":1,"order":"lowest"}}
+{"id":"q063","status":"ok","measures":["payoffs.avg_months_to_payoff"],"group_by":[],"filters":[],"period":{"kind":"fiscal_years","from":2023,"to":2023},"top":null}
+{"id":"q178","status":"cannot_answer"}
+{"id":"q192","status":"cannot_answer"}
+{"id":"q098","status":"ok","measures":["approvals.gross_approved"],"group_by":["industry"],"filters":[],"period":{"kind":"calendar_years","from":2020,"to":2026},"top":{"n":20,"order":"highest"}}
+{"id":"q133","status":"cannot_answer"}
+{"id":"q204","status":"ok","measures":["approvals.avg_interest_rate"],"group_by":["lender_state"],"filters":[],"period":{"kind":"fiscal_years","from":2025,"to":2025},"top":null}
+{"id":"q136","status":"cannot_answer"}
+{"id":"q144","status":"cannot_answer"}
+{"id":"q032","status":"ok","measures":["approvals.loans","approvals.gross_approved"],"group_by":["fiscal_year"],"filters":[{"field":"sold_secondary","op":"is","values":["Y"]}],"period":{"kind":"all"},"top":null}
+{"id":"q082","status":"ok","measures":["approvals.gross_approved"],"group_by":[],"filters":[],"period":{"kind":"months","from":"2023-07","to":"2023-12"},"top":null}
+{"id":"q056","status":"ok","measures":["charge_offs.amount_charged_off"],"group_by":["lender"],"filters":[],"period":{"kind":"last_n","unit":"months","n":12},"top":{"n":10,"order":"highest"}}
+{"id":"q114","status":"ok","measures":["approvals.loans"],"group_by":["project_state"],"filters":[{"field":"industry_sector","op":"is","values":["Health Care and Social Assistance"]}],"period":{"kind":"fiscal_years","from":2025,"to":2025},"top":null}
+{"id":"q139","status":"cannot_answer"}
+{"id":"q077","status":"ok","measures":["charge_offs.avg_charge_off"],"group_by":["loan_size_band"],"filters":[],"period":{"kind":"all"},"top":null}
+{"id":"q055","status":"ok","measures":["charge_offs.amount_charged_off"],"group_by":[],"filters":[{"field":"industry_sector","op":"is","values":["Accommodation and Food Services"]}],"period":{"kind":"months","from":"2024-04","to":"2024-06"},"top":null}
+{"id":"q015","status":"ok","measures":["approvals.lenders"],"group_by":[],"filters":[],"period":{"kind":"fiscal_years","from":2025,"to":2025},"top":null}
+{"id":"q091","status":"ok","measures":["approvals.loans"],"group_by":[],"filters":[{"field":"project_state","op":"is","values":["PR"]}],"period":{"kind":"fiscal_years","from":2011,"to":2013},"top":null}
+{"id":"q006","status":"ok","measures":["approvals.loans"],"group_by":[],"filters":[{"field":"lender","op":"is","values":["JPMorgan Chase Bank, National Association"]}],"period":{"kind":"all"},"top":null}
+{"id":"q123","status":"ok","measures":["approvals.loans"],"group_by":[],"filters":[{"field":"lender","op":"is","values":["Newtek Bank, National Association","Newtek Small Business Finance, LLC"]}],"period":{"kind":"calendar_years","from":2024,"to":2024},"top":null}
+{"id":"q213","status":"cannot_answer"}
+{"id":"q173","status":"ok","measures":["approvals.gross_approved"],"group_by":["quarter"],"filters":[],"period":{"kind":"fiscal_years","from":2024,"to":2024},"top":null}
+{"id":"q121","status":"ok","measures":["approvals.loans"],"group_by":[],"filters":[{"field":"project_state","op":"is","values":["DC"]}],"period":{"kind":"calendar_years","from":2022,"to":2022},"top":null}
+{"id":"q060","status":"ok","measures":["charge_offs.share_of_original_lost"],"group_by":[],"filters":[],"period":{"kind":"calendar_years","from":2022,"to":2022},"top":null}
+{"id":"q061","status":"ok","measures":["approvals.loss_rate_dollars"],"group_by":[],"filters":[],"period":{"kind":"fiscal_years","from":2016,"to":2016},"top":null}
+{"id":"q047","status":"unclear"}
+{"id":"q069","status":"ok","measures":["charge_offs.loans_charged_off"],"group_by":["quarter"],"filters":[],"period":{"kind":"calendar_years","from":2022,"to":2026},"top":null}
+{"id":"q017","status":"ok","measures":["approvals.avg_term_months"],"group_by":[],"filters":[],"period":{"kind":"fiscal_years","from":2025,"to":2025},"top":null}
+{"id":"q203","status":"unclear"}
+{"id":"q022","status":"ok","measures":["approvals.gross_approved"],"group_by":["lender"],"filters":[{"field":"industry_sector","op":"is","values":["Accommodation and Food Services"]}],"period":{"kind":"fiscal_years","from":2024,"to":2024},"top":null}
+{"id":"q154","status":"unclear"}
+{"id":"q101","status":"ok","measures":["approvals.avg_interest_rate"],"group_by":["industry_sector"],"filters":[],"period":{"kind":"calendar_years","from":2025,"to":2025},"top":{"n":3,"order":"lowest"}}
+{"id":"q110","status":"ok","measures":["approvals.charge_off_rate"],"group_by":["industry_sector"],"filters":[],"period":{"kind":"calendar_years","from":2018,"to":2018},"top":null}
+{"id":"q211","status":"cannot_answer"}
+{"id":"q149","status":"unclear"}
+{"id":"q167","status":"ok","measures":["approvals.charge_off_rate"],"group_by":[],"filters":[],"period":{"kind":"all"},"top":null}
+{"id":"q042","status":"ok","measures":["approvals.jobs_supported"],"group_by":[],"filters":[{"field":"industry_sector","op":"is","values":["Manufacturing"]},{"field":"project_state","op":"is","values":["MI","OH"]}],"period":{"kind":"fiscal_years","from":2019,"to":2019},"top":null}
+{"id":"q174","status":"ok","measures":["approvals.paid_in_full_loans","approvals.charged_off_loans"],"group_by":[],"filters":[],"period":{"kind":"calendar_years","from":2015,"to":2015},"top":null}
+{"id":"q220","status":"ok","measures":["approvals.loans","approvals.gross_approved"],"group_by":[],"filters":[{"field":"loan_status","op":"is","values":["COMMIT"]}],"period":{"kind":"all"},"top":null}
+{"id":"q062","status":"ok","measures":["payoffs.loans_paid_off"],"group_by":["industry_sector"],"filters":[],"period":{"kind":"calendar_years","from":2021,"to":2021},"top":null}
+{"id":"q182","status":"cannot_answer"}
+{"id":"q161","status":"ok","measures":["charge_offs.loans_charged_off","charge_offs.amount_charged_off"],"group_by":["project_state"],"filters":[],"period":{"kind":"calendar_years","from":2023,"to":2023},"top":null}
+{"id":"q034","status":"ok","measures":["approvals.gross_approved"],"group_by":[],"filters":[{"field":"district_office","op":"is","values":["HOUSTON DISTRICT OFFICE"]}],"period":{"kind":"fiscal_years","from":2021,"to":2021},"top":null}
+{"id":"q153","status":"unclear"}

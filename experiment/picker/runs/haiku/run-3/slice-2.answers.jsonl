@@ -1,0 +1,55 @@
+{"id": "q114", "status": "ok", "measures": ["approvals.loans"], "group_by": ["project_state"], "filters": [{"field": "industry_sector", "op": "is", "values": ["Health Care and Social Assistance"]}], "period": {"kind": "fiscal_years", "from": 2025, "to": 2025}, "top": null}
+{"id": "q170", "status": "cannot_answer"}
+{"id": "q151", "status": "unclear"}
+{"id": "q042", "status": "ok", "measures": ["approvals.jobs_supported"], "group_by": [], "filters": [{"field": "industry_sector", "op": "is", "values": ["Manufacturing"]}, {"field": "project_state", "op": "is", "values": ["MI", "OH"]}], "period": {"kind": "fiscal_years", "from": 2019, "to": 2019}, "top": null}
+{"id": "q201", "status": "cannot_answer"}
+{"id": "q085", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2026, "to": 2026}, "top": null}
+{"id": "q032", "status": "ok", "measures": ["approvals.loans", "approvals.gross_approved"], "group_by": ["fiscal_year"], "filters": [{"field": "sold_secondary", "op": "is", "values": ["Y"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q073", "status": "ok", "measures": ["approvals.charge_off_rate"], "group_by": ["is_franchise"], "filters": [], "period": {"kind": "fiscal_years", "from": 2014, "to": 2018}, "top": null}
+{"id": "q002", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2019, "to": 2019}, "top": null}
+{"id": "q188", "status": "unclear"}
+{"id": "q020", "status": "ok", "measures": ["approvals.guaranteed_share"], "group_by": ["fiscal_year"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q045", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "is_franchise", "op": "is", "values": ["N"]}], "period": {"kind": "fiscal_years", "from": 2024, "to": 2024}, "top": null}
+{"id": "q154", "status": "cannot_answer"}
+{"id": "q060", "status": "ok", "measures": ["charge_offs.share_of_original_lost"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q124", "status": "ok", "measures": ["disbursements.avg_days_to_disburse"], "group_by": ["lender"], "filters": [], "period": {"kind": "fiscal_years", "from": 2025, "to": 2025}, "top": {"n": 10, "order": "highest"}}
+{"id": "q090", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2009, "to": 2014}, "top": null}
+{"id": "q040", "status": "ok", "measures": ["approvals.loans"], "group_by": ["franchise_name"], "filters": [], "period": {"kind": "calendar_years", "from": 2023, "to": 2023}, "top": null}
+{"id": "q019", "status": "ok", "measures": ["approvals.cancelled_loans"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q012", "status": "ok", "measures": ["disbursements.loans_first_disbursed"], "group_by": [], "filters": [], "period": {"kind": "months", "from": "2024-03", "to": "2024-03"}, "top": null}
+{"id": "q157", "status": "unclear"}
+{"id": "q182", "status": "cannot_answer"}
+{"id": "q022", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["lender"], "filters": [{"field": "industry_sector", "op": "is", "values": ["Accommodation and Food Services"]}], "period": {"kind": "fiscal_years", "from": 2024, "to": 2024}, "top": null}
+{"id": "q158", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [{"field": "lender", "op": "is", "values": ["The Huntington National Bank"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q005", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["fiscal_year"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q043", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "term_band", "op": "is", "values": ["4. over 20 years"]}], "period": {"kind": "calendar_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q155", "status": "unclear"}
+{"id": "q058", "status": "ok", "measures": ["approvals.paid_in_full_loans"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2015, "to": 2015}, "top": null}
+{"id": "q077", "status": "ok", "measures": ["charge_offs.avg_charge_off"], "group_by": ["loan_size_band"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q091", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "project_state", "op": "is", "values": ["PR"]}], "period": {"kind": "fiscal_years", "from": 2011, "to": 2013}, "top": null}
+{"id": "q050", "status": "ok", "measures": ["approvals.loans"], "group_by": ["lender"], "filters": [{"field": "lender", "op": "is", "values": ["Wells Fargo Bank National Association", "JPMorgan Chase Bank, National Association", "Bank of America, National Association"]}], "period": {"kind": "calendar_years", "from": 2015, "to": 2015}, "top": null}
+{"id": "q200", "status": "cannot_answer"}
+{"id": "q217", "status": "ok", "measures": ["approvals.loans"], "group_by": ["month"], "filters": [], "period": {"kind": "months", "from": "2025-10", "to": "2026-03"}, "top": null}
+{"id": "q083", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 3}, "top": null}
+{"id": "q209", "status": "cannot_answer"}
+{"id": "q205", "status": "cannot_answer"}
+{"id": "q195", "status": "ok", "measures": ["approvals.loans"], "group_by": ["month"], "filters": [{"field": "business_age", "op": "is", "values": ["New Business or 2 years or less"]}], "period": {"kind": "last_n", "unit": "months", "n": 12}, "top": null}
+{"id": "q131", "status": "cannot_answer"}
+{"id": "q216", "status": "ok", "measures": ["charge_offs.loans_charged_off"], "group_by": ["franchise_name"], "filters": [{"field": "is_franchise", "op": "is", "values": ["Y"]}], "period": {"kind": "fiscal_years", "from": 2014, "to": 2020}, "top": null}
+{"id": "q212", "status": "unclear"}
+{"id": "q150", "status": "unclear"}
+{"id": "q214", "status": "ok", "measures": ["approvals.loans", "approvals.avg_loan_size"], "group_by": [], "filters": [{"field": "term_band", "op": "is", "values": ["4. over 20 years"]}], "period": {"kind": "last_n", "unit": "years", "n": 1}, "top": null}
+{"id": "q110", "status": "ok", "measures": ["approvals.charge_off_rate"], "group_by": ["industry_sector"], "filters": [], "period": {"kind": "calendar_years", "from": 2018, "to": 2018}, "top": null}
+{"id": "q213", "status": "cannot_answer"}
+{"id": "q062", "status": "ok", "measures": ["payoffs.loans_paid_off"], "group_by": ["industry_sector"], "filters": [], "period": {"kind": "calendar_years", "from": 2021, "to": 2021}, "top": null}
+{"id": "q101", "status": "ok", "measures": ["approvals.avg_interest_rate"], "group_by": ["industry_sector"], "filters": [], "period": {"kind": "calendar_years", "from": 2025, "to": 2025}, "top": {"n": 3, "order": "lowest"}}
+{"id": "q221", "status": "cannot_answer"}
+{"id": "q016", "status": "ok", "measures": ["approvals.loans", "approvals.gross_approved"], "group_by": [], "filters": [{"field": "project_state", "op": "is", "values": ["OH"]}], "period": {"kind": "calendar_years", "from": 2018, "to": 2018}, "top": null}
+{"id": "q059", "status": "ok", "measures": ["approvals.charge_off_amount"], "group_by": ["project_state"], "filters": [], "period": {"kind": "calendar_years", "from": 2017, "to": 2017}, "top": null}
+{"id": "q172", "status": "cannot_answer"}
+{"id": "q087", "status": "ok", "measures": ["approvals.loans"], "group_by": ["month"], "filters": [], "period": {"kind": "months", "from": "2019-10", "to": "2020-03"}, "top": null}
+{"id": "q116", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "lender", "op": "is", "values": ["Celtic Bank Corporation"]}, {"field": "loan_size_band", "op": "is", "values": ["1. up to $50k"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q086", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [], "period": {"kind": "months", "from": "2026-09", "to": "2026-09"}, "top": null}
+{"id": "q117", "status": "ok", "measures": ["charge_offs.loans_charged_off"], "group_by": [], "filters": [{"field": "industry_sector", "op": "is", "values": ["Transportation and Warehousing"]}], "period": {"kind": "calendar_years", "from": 2023, "to": 2024}, "top": null}
+{"id": "q185", "status": "ok", "measures": ["approvals.charge_off_rate"], "group_by": ["rate_type"], "filters": [], "period": {"kind": "calendar_years", "from": 2016, "to": 2019}, "top": null}
+{"id": "q128", "status": "ok", "measures": ["approvals.loans"], "group_by": ["loan_status"], "filters": [], "period": {"kind": "fiscal_years", "from": 2020, "to": 2020}, "top": null}

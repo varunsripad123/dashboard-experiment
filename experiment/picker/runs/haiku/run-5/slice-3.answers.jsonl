@@ -1,0 +1,55 @@
+{"id": "q037", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "borrower_state", "op": "is", "values": ["TX"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q098", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["industry"], "filters": [], "period": {"kind": "calendar_years", "from": 2020, "to": 2026}, "top": {"n": 20, "order": "highest"}}
+{"id": "q159", "status": "unclear"}
+{"id": "q184", "status": "unclear"}
+{"id": "q205", "status": "cannot_answer"}
+{"id": "q169", "status": "ok", "measures": ["approvals.loans"], "group_by": ["district_office"], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 6}, "top": {"n": 1, "order": "highest"}}
+{"id": "q127", "status": "ok", "measures": ["approvals.paid_in_full_loans", "approvals.charged_off_loans", "approvals.cancelled_loans"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2014, "to": 2014}, "top": null}
+{"id": "q179", "status": "unclear"}
+{"id": "q078", "status": "ok", "measures": ["charge_offs.loans_charged_off"], "group_by": [], "filters": [{"field": "processing_method", "op": "is", "values": ["SBA Express Program", "SBA Express Bridge Loan"]}], "period": {"kind": "calendar_years", "from": 2020, "to": 2020}, "top": null}
+{"id": "q206", "status": "ok", "measures": ["approvals.loans"], "group_by": ["project_state"], "filters": [{"field": "loan_size_band", "op": "is", "values": ["1. up to $50k", "2. $50k to $150k"]}], "period": {"kind": "calendar_years", "from": 2022, "to": 2022}, "top": null}
+{"id": "q034", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [{"field": "district_office", "op": "is", "values": ["HOUSTON DISTRICT OFFICE"]}], "period": {"kind": "fiscal_years", "from": 2021, "to": 2021}, "top": null}
+{"id": "q057", "status": "ok", "measures": ["approvals.charged_off_loans"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2015, "to": 2015}, "top": null}
+{"id": "q129", "status": "ok", "measures": ["approvals.loans"], "group_by": ["fiscal_year"], "filters": [{"field": "business_age", "op": "is", "values": ["New, Less than 1 Year old"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q072", "status": "ok", "measures": ["approvals.charge_off_rate"], "group_by": ["fiscal_year"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q045", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "is_franchise", "op": "is_not", "values": ["Y"]}], "period": {"kind": "fiscal_years", "from": 2024, "to": 2024}, "top": null}
+{"id": "q052", "status": "ok", "measures": ["charge_offs.loans_charged_off"], "group_by": ["fiscal_year"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q177", "status": "unclear"}
+{"id": "q133", "status": "cannot_answer"}
+{"id": "q066", "status": "ok", "measures": ["disbursements.avg_days_to_disburse"], "group_by": ["processing_method"], "filters": [], "period": {"kind": "calendar_years", "from": 2023, "to": 2023}, "top": null}
+{"id": "q155", "status": "unclear"}
+{"id": "q061", "status": "ok", "measures": ["approvals.loss_rate_dollars"], "group_by": [], "filters": [], "period": {"kind": "fiscal_years", "from": 2016, "to": 2016}, "top": null}
+{"id": "q140", "status": "cannot_answer"}
+{"id": "q145", "status": "cannot_answer"}
+{"id": "q181", "status": "ok", "measures": ["approvals.cancelled_loans"], "group_by": ["fiscal_year"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q135", "status": "cannot_answer"}
+{"id": "q128", "status": "ok", "measures": ["approvals.loans"], "group_by": ["loan_status"], "filters": [], "period": {"kind": "fiscal_years", "from": 2020, "to": 2020}, "top": null}
+{"id": "q047", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "processing_method", "op": "is", "values": ["Community Advantage Initiative", "Community Advantage Recovery Loan", "Community Advantage International Trade", "Community Advantage RLOC"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q161", "status": "ok", "measures": ["charge_offs.loans_charged_off"], "group_by": ["project_state"], "filters": [], "period": {"kind": "calendar_years", "from": 2023, "to": 2023}, "top": null}
+{"id": "q199", "status": "unclear"}
+{"id": "q111", "status": "ok", "measures": ["charge_offs.amount_charged_off"], "group_by": ["lender_state"], "filters": [], "period": {"kind": "fiscal_years", "from": 2025, "to": 2025}, "top": null}
+{"id": "q192", "status": "cannot_answer"}
+{"id": "q180", "status": "cannot_answer"}
+{"id": "q123", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [{"field": "lender", "op": "is", "values": ["Newtek Bank, National Association", "Newtek Small Business Finance, LLC"]}], "period": {"kind": "calendar_years", "from": 2024, "to": 2024}, "top": null}
+{"id": "q190", "status": "ok", "measures": ["approvals.loans"], "group_by": ["business_type"], "filters": [], "period": {"kind": "calendar_years", "from": 2020, "to": 2026}, "top": null}
+{"id": "q196", "status": "cannot_answer"}
+{"id": "q062", "status": "ok", "measures": ["payoffs.loans_paid_off"], "group_by": ["industry_sector"], "filters": [], "period": {"kind": "calendar_years", "from": 2021, "to": 2021}, "top": null}
+{"id": "q055", "status": "ok", "measures": ["charge_offs.amount_charged_off"], "group_by": [], "filters": [{"field": "industry_sector", "op": "is", "values": ["Accommodation and Food Services"]}], "period": {"kind": "months", "from": "2024-04", "to": "2024-06"}, "top": null}
+{"id": "q003", "status": "ok", "measures": ["approvals.sba_guaranteed"], "group_by": [], "filters": [{"field": "project_state", "op": "is", "values": ["CA"]}], "period": {"kind": "fiscal_years", "from": 2023, "to": 2023}, "top": null}
+{"id": "q219", "status": "ok", "measures": ["approvals.charge_off_rate", "approvals.loans"], "group_by": ["processing_method"], "filters": [], "period": {"kind": "fiscal_years", "from": 2023, "to": 2023}, "top": null}
+{"id": "q093", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [], "period": {"kind": "last_n", "unit": "years", "n": 2}, "top": null}
+{"id": "q157", "status": "unclear"}
+{"id": "q185", "status": "ok", "measures": ["approvals.charge_off_rate"], "group_by": ["rate_type"], "filters": [], "period": {"kind": "calendar_years", "from": 2016, "to": 2019}, "top": null}
+{"id": "q114", "status": "ok", "measures": ["approvals.loans"], "group_by": ["project_state"], "filters": [{"field": "industry_sector", "op": "is", "values": ["Health Care and Social Assistance"]}], "period": {"kind": "fiscal_years", "from": 2025, "to": 2025}, "top": null}
+{"id": "q108", "status": "ok", "measures": ["approvals.sba_guaranteed"], "group_by": [], "filters": [{"field": "industry_sector", "op": "is", "values": ["Accommodation and Food Services"]}], "period": {"kind": "calendar_years", "from": 2021, "to": 2026}, "top": null}
+{"id": "q174", "status": "ok", "measures": ["approvals.paid_in_full_loans", "approvals.charged_off_loans"], "group_by": [], "filters": [], "period": {"kind": "calendar_years", "from": 2015, "to": 2015}, "top": null}
+{"id": "q214", "status": "ok", "measures": ["approvals.loans", "approvals.avg_loan_size"], "group_by": [], "filters": [{"field": "term_band", "op": "is", "values": ["4. over 20 years"]}], "period": {"kind": "calendar_years", "from": 2025, "to": 2025}, "top": null}
+{"id": "q122", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [{"field": "industry_sector", "op": "is", "values": ["Retail Trade"]}, {"field": "project_state", "op": "is", "values": ["GU", "PR"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q023", "status": "ok", "measures": ["approvals.loans"], "group_by": ["calendar_year"], "filters": [{"field": "is_franchise", "op": "is", "values": ["Y"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q210", "status": "ok", "measures": ["approvals.loans", "approvals.gross_approved"], "group_by": ["fiscal_year"], "filters": [{"field": "district_office", "op": "is", "values": ["SEATTLE DISTRICT OFFICE"]}], "period": {"kind": "all"}, "top": null}
+{"id": "q215", "status": "unclear"}
+{"id": "q212", "status": "unclear"}
+{"id": "q083", "status": "ok", "measures": ["approvals.loans"], "group_by": [], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 3}, "top": null}
+{"id": "q046", "status": "ok", "measures": ["approvals.gross_approved"], "group_by": [], "filters": [{"field": "processing_method", "op": "is_not", "values": ["SBA Express Program", "SBA Express Bridge Loan"]}], "period": {"kind": "calendar_years", "from": 2023, "to": 2023}, "top": null}
+{"id": "q077", "status": "ok", "measures": ["charge_offs.avg_charge_off"], "group_by": ["loan_size_band"], "filters": [], "period": {"kind": "all"}, "top": null}
+{"id": "q138", "status": "cannot_answer"}
