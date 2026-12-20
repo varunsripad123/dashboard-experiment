@@ -1,0 +1,2 @@
+- Every loan in this data is an SBA 7(a) loan. "7(a) loans" means all loans, not the processing method `7a General`.
+- `franchise_name` is blank for businesses that are not franchises. When a request lists or ranks franchise brands, add the filter `is_franchise` is `Y`.

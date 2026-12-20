@@ -193,6 +193,15 @@ def cmd_score(name):
             for r in q["right"]:
                 if r["status"] == "ok":
                     rs = P.assemble(with_top(r, p), cat); c["right_sqls"].append(rs); sqls.add(rs)
+            # the same pick with some measures left out, to spot "the right number plus extra columns"
+            c["part_sqls"] = []
+            ms = p["measures"]
+            for k in range(1, len(ms)):
+                for part in itertools.combinations(ms, k):
+                    if p.get("top") and ms[0] not in part:
+                        continue                      # a top list stays ranked by the measure the model ranked by
+                    part = [ms[0]] + [m for m in part if m != ms[0]] if ms[0] in part else list(part)
+                    ps = P.assemble(dict(p, measures=part), cat); c["part_sqls"].append(ps); sqls.add(ps)
             cells[q["id"], i] = c
     res = run_all(sqls)
     # outcome of each answer
@@ -206,12 +215,17 @@ def cmd_score(name):
                 c["outcome"] = "right" if c["what"] in ok_status else "declined"
             else:
                 c["rsig"] = hashlib.sha1(json.dumps(res[c["sql"]]).encode()).hexdigest()
-                c["outcome"] = "right" if any(res[c["sql"]] == res[r] for r in c["right_sqls"]) else "wrong"
+                if any(res[c["sql"]] == res[r] for r in c["right_sqls"]):
+                    c["outcome"] = "right"
+                elif any(res[ps] == res[r] for ps in c["part_sqls"] for r in c["right_sqls"]):
+                    c["outcome"] = "extra"            # every right number is there, with measure columns nobody asked for
+                else:
+                    c["outcome"] = "wrong"
 
     def table(rows):
         n = collections.Counter(cells[q["id"], i]["outcome"] for q in rows for i in range(len(runs)))
         t = sum(n.values())
-        return {"answers": t, **{k: n[k] for k in ("right", "declined", "refused", "missing", "wrong")}, "right_pct": round(100.0 * n["right"] / t, 1), "wrong_pct": round(100.0 * n["wrong"] / t, 1)}
+        return {"answers": t, **{k: n[k] for k in ("right", "extra", "declined", "refused", "missing", "wrong")}, "right_pct": round(100.0 * n["right"] / t, 1), "wrong_pct": round(100.0 * n["wrong"] / t, 1)}
 
     def same(rows, key):
         """How many requests got the same thing in every run. key: sig = same picks, rsig = same result rows."""
@@ -244,7 +258,7 @@ def cmd_score(name):
         report["same_every_run"][g] = {"requests": len(rows), "same_picks": same(rows, "sig"), "same_rows": same(rows, "rsig")}
     for i in range(len(runs)):
         n = collections.Counter(cells[q["id"], i]["outcome"] for q in qs)
-        report["per_run"].append({k: n[k] for k in ("right", "declined", "refused", "missing", "wrong")})
+        report["per_run"].append({k: n[k] for k in ("right", "extra", "declined", "refused", "missing", "wrong")})
     for n in (1, 2, 3, len(runs)):
         if n <= len(runs):
             report["agree_then_answer"][str(n)] = agree_then_answer(qs, n)
@@ -265,17 +279,17 @@ def cmd_score(name):
     json.dump(report, open(os.path.join(HERE, "results", name + ".json"), "w"), indent=1)
 
     print("%s: %d runs of %d requests\n" % (name, len(runs), len(qs)))
-    print("%-26s %8s %6s %8s %8s %8s %6s   %s" % ("", "answers", "right", "declined", "refused", "missing", "wrong", "right %  wrong %"))
+    print("%-26s %8s %6s %6s %8s %8s %8s %6s   %s" % ("", "answers", "right", "extra", "declined", "refused", "missing", "wrong", "right %  wrong %"))
     for g, o in report["outcomes"].items():
-        print("%-26s %8d %6d %8d %8d %8d %6d   %6.1f  %6.1f" % (g, o["answers"], o["right"], o["declined"], o["refused"], o["missing"], o["wrong"], o["right_pct"], o["wrong_pct"]))
-    print("\nper run (right, declined, refused, missing, wrong): " + "  ".join("%d/%d/%d/%d/%d" % (r["right"], r["declined"], r["refused"], r["missing"], r["wrong"]) for r in report["per_run"]))
+        print("%-26s %8d %6d %6d %8d %8d %8d %6d   %6.1f  %6.1f" % (g, o["answers"], o["right"], o["extra"], o["declined"], o["refused"], o["missing"], o["wrong"], o["right_pct"], o["wrong_pct"]))
+    print("\nper run (right, extra, declined, refused, missing, wrong): " + "  ".join("%d/%d/%d/%d/%d/%d" % (r["right"], r["extra"], r["declined"], r["refused"], r["missing"], r["wrong"]) for r in report["per_run"]))
     print("right in every run: %d of %d. wrong in at least one run: %d of %d." % (right_every_run, len(qs), wrong_any_run, len(qs)))
     print("\nsame in every run:")
     for g, s in report["same_every_run"].items():
         print("  %-26s same picks %3d of %3d, same rows %3d of %3d" % (g, s["same_picks"], s["requests"], s["same_rows"], s["requests"]))
     print("\nask n times, answer only when all n give the same rows (every way of choosing n runs):")
     for n, o in report["agree_then_answer"].items():
-        t = sum(o.values()); a = o.get("answered right", 0); w = o.get("answered wrong", 0)
+        t = sum(o.values()); a = o.get("answered right", 0) + o.get("answered extra", 0); w = o.get("answered wrong", 0)
         print("  n=%s: a query ran for %d of %d (%.1f%%), of those wrong %d (%.2f%%)" % (n, a + w, t, 100.0 * (a + w) / t, w, 100.0 * w / max(a + w, 1)))
     print("\nrefusal reasons:", report["refusal_reasons"])
 

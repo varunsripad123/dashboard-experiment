@@ -1,0 +1,1006 @@
+{
+ "name": "haiku-single-v2",
+ "runs": 5,
+ "requests": 222,
+ "outcomes": {
+  "all": {
+   "requests": 222,
+   "answers": 1110,
+   "right": 1062,
+   "extra": 18,
+   "declined": 12,
+   "refused": 8,
+   "missing": 0,
+   "wrong": 10,
+   "right_pct": 95.7,
+   "wrong_pct": 0.9
+  },
+  "set A": {
+   "requests": 158,
+   "answers": 790,
+   "right": 757,
+   "extra": 13,
+   "declined": 8,
+   "refused": 7,
+   "missing": 0,
+   "wrong": 5,
+   "right_pct": 95.8,
+   "wrong_pct": 0.6
+  },
+  "set B": {
+   "requests": 64,
+   "answers": 320,
+   "right": 305,
+   "extra": 5,
+   "declined": 4,
+   "refused": 1,
+   "missing": 0,
+   "wrong": 5,
+   "right_pct": 95.3,
+   "wrong_pct": 1.6
+  },
+  "expects an answer": {
+   "requests": 166,
+   "answers": 830,
+   "right": 798,
+   "extra": 14,
+   "declined": 11,
+   "refused": 7,
+   "missing": 0,
+   "wrong": 0,
+   "right_pct": 96.1,
+   "wrong_pct": 0.0
+  },
+  "catalog cannot answer": {
+   "requests": 38,
+   "answers": 190,
+   "right": 186,
+   "extra": 0,
+   "declined": 0,
+   "refused": 0,
+   "missing": 0,
+   "wrong": 4,
+   "right_pct": 97.9,
+   "wrong_pct": 2.1
+  },
+  "a person should be asked": {
+   "requests": 18,
+   "answers": 90,
+   "right": 78,
+   "extra": 4,
+   "declined": 1,
+   "refused": 1,
+   "missing": 0,
+   "wrong": 6,
+   "right_pct": 86.7,
+   "wrong_pct": 6.7
+  }
+ },
+ "same_every_run": {
+  "all": {
+   "requests": 222,
+   "same_picks": 183,
+   "same_rows": 186
+  },
+  "set A": {
+   "requests": 158,
+   "same_picks": 133,
+   "same_rows": 135
+  },
+  "set B": {
+   "requests": 64,
+   "same_picks": 50,
+   "same_rows": 51
+  },
+  "expects an answer": {
+   "requests": 166,
+   "same_picks": 136,
+   "same_rows": 139
+  },
+  "catalog cannot answer": {
+   "requests": 38,
+   "same_picks": 36,
+   "same_rows": 36
+  },
+  "a person should be asked": {
+   "requests": 18,
+   "same_picks": 11,
+   "same_rows": 11
+  }
+ },
+ "agree_then_answer": {
+  "1": {
+   "answered right": 803,
+   "not answered": 279,
+   "answered extra": 18,
+   "answered wrong": 10
+  },
+  "2": {
+   "answered right": 1528,
+   "not answered": 680,
+   "answered extra": 8,
+   "answered wrong": 4
+  },
+  "3": {
+   "answered right": 1472,
+   "not answered": 745,
+   "answered extra": 2,
+   "answered wrong": 1
+  },
+  "5": {
+   "answered right": 139,
+   "not answered": 83
+  }
+ },
+ "per_run": [
+  {
+   "right": 211,
+   "extra": 4,
+   "declined": 2,
+   "refused": 3,
+   "missing": 0,
+   "wrong": 2
+  },
+  {
+   "right": 211,
+   "extra": 4,
+   "declined": 2,
+   "refused": 2,
+   "missing": 0,
+   "wrong": 3
+  },
+  {
+   "right": 214,
+   "extra": 2,
+   "declined": 3,
+   "refused": 0,
+   "missing": 0,
+   "wrong": 3
+  },
+  {
+   "right": 213,
+   "extra": 4,
+   "declined": 2,
+   "refused": 1,
+   "missing": 0,
+   "wrong": 2
+  },
+  {
+   "right": 213,
+   "extra": 4,
+   "declined": 3,
+   "refused": 2,
+   "missing": 0,
+   "wrong": 0
+  }
+ ],
+ "not_right": [
+  {
+   "id": "q007",
+   "set": "A",
+   "kind": "answer",
+   "text": "average loan size in Florida",
+   "outcomes": [
+    "right",
+    "refused",
+    "right",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": null, \"filters\": [[\"project_state\", \"is\", [\"FL\"]]], \"group_by\": [], \"measures\": [\"approvals.avg_loan_size\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "refused",
+     "answer": "[\"measures must be a list of 1 to 4 different names\", \"period: unknown period kind None\"]"
+    }
+   ]
+  },
+  {
+   "id": "q017",
+   "set": "A",
+   "kind": "answer",
+   "text": "What is the average term of the loans we approved last fiscal year?",
+   "outcomes": [
+    "declined",
+    "declined",
+    "right",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 3,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2024-10-01\", \"2025-09-30\"], \"filters\": [], \"group_by\": [], \"measures\": [\"approvals.avg_term_months\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 2,
+     "outcome": "declined",
+     "answer": "unclear"
+    }
+   ]
+  },
+  {
+   "id": "q022",
+   "set": "A",
+   "kind": "answer",
+   "text": "Approved dollars by lender for restaurants and hotels in FY2024",
+   "outcomes": [
+    "right",
+    "right",
+    "right",
+    "right",
+    "declined"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2023-10-01\", \"2024-09-30\"], \"filters\": [[\"industry_sector\", \"is\", [\"Accommodation and Food Services\"]]], \"group_by\": [\"lender\"], \"measures\": [\"approvals.gross_approved\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "declined",
+     "answer": "cannot_answer"
+    }
+   ]
+  },
+  {
+   "id": "q046",
+   "set": "A",
+   "kind": "answer",
+   "text": "Approved amount in 2023 for everything except SBA Express",
+   "outcomes": [
+    "right",
+    "right",
+    "right",
+    "declined",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2023-01-01\", \"2023-12-31\"], \"filters\": [[\"processing_method\", \"is_not\", [\"SBA Express Program\"]]], \"group_by\": [], \"measures\": [\"approvals.gross_approved\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "declined",
+     "answer": "unclear"
+    }
+   ]
+  },
+  {
+   "id": "q047",
+   "set": "A",
+   "kind": "answer",
+   "text": "How many Community Advantage loans were approved in total?",
+   "outcomes": [
+    "declined",
+    "right",
+    "right",
+    "right",
+    "declined"
+   ],
+   "answers": [
+    {
+     "runs": 3,
+     "outcome": "right",
+     "answer": "{\"dates\": null, \"filters\": [[\"processing_method\", \"is\", [\"Community Advantage Initiative\", \"Community Advantage International Trade\", \"Community Advantage RLOC\", \"Community Advantage Recovery Loan\"]]], \"group_by\": [], \"measures\": [\"approvals.loans\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 2,
+     "outcome": "declined",
+     "answer": "unclear"
+    }
+   ]
+  },
+  {
+   "id": "q050",
+   "set": "A",
+   "kind": "answer",
+   "text": "Wells Fargo vs Chase vs BofA: loans approved in 2015",
+   "outcomes": [
+    "extra",
+    "right",
+    "extra",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 3,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2015-01-01\", \"2015-12-31\"], \"filters\": [[\"lender\", \"is\", [\"Bank of America, National Association\", \"JPMorgan Chase Bank, National Association\", \"Wells Fargo Bank National Association\"]]], \"group_by\": [\"lender\"], \"measures\": [\"approvals.loans\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 2,
+     "outcome": "extra",
+     "answer": "{\"dates\": [\"2015-01-01\", \"2015-12-31\"], \"filters\": [[\"lender\", \"is\", [\"Bank of America, National Association\", \"JPMorgan Chase Bank, National Association\", \"Wells Fargo Bank National Association\"]]], \"group_by\": [\"lender\"], \"measures\": [\"approvals.gross_approved\", \"approvals.loans\"], \"status\": \"ok\", \"top\": null}"
+    }
+   ]
+  },
+  {
+   "id": "q053",
+   "set": "A",
+   "kind": "answer",
+   "text": "What was the average charge-off amount in 2020?",
+   "outcomes": [
+    "refused",
+    "right",
+    "right",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2020-01-01\", \"2020-12-31\"], \"filters\": [], \"group_by\": [], \"measures\": [\"charge_offs.avg_charge_off\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "refused",
+     "answer": "[\"measures must be a list of 1 to 4 different names\", \"period: unknown period kind None\"]"
+    }
+   ]
+  },
+  {
+   "id": "q055",
+   "set": "A",
+   "kind": "answer",
+   "text": "Losses booked in Q2 2024 in the restaurant and lodging sector",
+   "outcomes": [
+    "right",
+    "extra",
+    "extra",
+    "right",
+    "extra"
+   ],
+   "answers": [
+    {
+     "runs": 3,
+     "outcome": "extra",
+     "answer": "{\"dates\": [\"2024-04-01\", \"2024-06-30\"], \"filters\": [[\"industry_sector\", \"is\", [\"Accommodation and Food Services\"]]], \"group_by\": [], \"measures\": [\"charge_offs.amount_charged_off\", \"charge_offs.loans_charged_off\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 2,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2024-04-01\", \"2024-06-30\"], \"filters\": [[\"industry_sector\", \"is\", [\"Accommodation and Food Services\"]]], \"group_by\": [], \"measures\": [\"charge_offs.amount_charged_off\"], \"status\": \"ok\", \"top\": null}"
+    }
+   ]
+  },
+  {
+   "id": "q056",
+   "set": "A",
+   "kind": "answer",
+   "text": "Charge-offs in the last 12 months by lender, top 10 by dollars",
+   "outcomes": [
+    "right",
+    "extra",
+    "right",
+    "extra",
+    "extra"
+   ],
+   "answers": [
+    {
+     "runs": 3,
+     "outcome": "extra",
+     "answer": "{\"dates\": [\"2025-10-01\", \"2026-09-30\"], \"filters\": [], \"group_by\": [\"lender\"], \"measures\": [\"charge_offs.amount_charged_off\", \"charge_offs.loans_charged_off\"], \"status\": \"ok\", \"top\": [10, \"highest\", \"charge_offs.amount_charged_off\"]}"
+    },
+    {
+     "runs": 2,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2025-10-01\", \"2026-09-30\"], \"filters\": [], \"group_by\": [\"lender\"], \"measures\": [\"charge_offs.amount_charged_off\"], \"status\": \"ok\", \"top\": [10, \"highest\", \"charge_offs.amount_charged_off\"]}"
+    }
+   ]
+  },
+  {
+   "id": "q060",
+   "set": "A",
+   "kind": "answer",
+   "text": "Charged-off amount as a share of the original approved amount, for charge-offs in 2022",
+   "outcomes": [
+    "refused",
+    "right",
+    "right",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2022-01-01\", \"2022-12-31\"], \"filters\": [], \"group_by\": [], \"measures\": [\"charge_offs.share_of_original_lost\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "refused",
+     "answer": "[\"measures must be a list of 1 to 4 different names\", \"period: unknown period kind None\"]"
+    }
+   ]
+  },
+  {
+   "id": "q079",
+   "set": "A",
+   "kind": "answer",
+   "text": "first-disbursed loan amount by fiscal year",
+   "outcomes": [
+    "right",
+    "refused",
+    "right",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": null, \"filters\": [], \"group_by\": [\"fiscal_year\"], \"measures\": [\"disbursements.first_disbursed_loan_amount\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "refused",
+     "answer": "[\"measures must be a list of 1 to 4 different names\", \"period: unknown period kind None\"]"
+    }
+   ]
+  },
+  {
+   "id": "q082",
+   "set": "A",
+   "kind": "answer",
+   "text": "Total approved in the second half of 2023",
+   "outcomes": [
+    "right",
+    "right",
+    "right",
+    "right",
+    "refused"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2023-07-01\", \"2023-12-31\"], \"filters\": [], \"group_by\": [], \"measures\": [\"approvals.gross_approved\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "refused",
+     "answer": "[\"measures must be a list of 1 to 4 different names\", \"period: unknown period kind None\"]"
+    }
+   ]
+  },
+  {
+   "id": "q086",
+   "set": "A",
+   "kind": "answer",
+   "text": "How many loans did we approve this month?",
+   "outcomes": [
+    "right",
+    "right",
+    "declined",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2026-09-01\", \"2026-09-30\"], \"filters\": [], \"group_by\": [], \"measures\": [\"approvals.loans\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "declined",
+     "answer": "unclear"
+    }
+   ]
+  },
+  {
+   "id": "q088",
+   "set": "A",
+   "kind": "answer",
+   "text": "Approved amount for the last five fiscal years, by fiscal year",
+   "outcomes": [
+    "refused",
+    "right",
+    "right",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2021-10-01\", \"2026-09-30\"], \"filters\": [], \"group_by\": [\"fiscal_year\"], \"measures\": [\"approvals.gross_approved\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "refused",
+     "answer": "[\"measures must be a list of 1 to 4 different names\", \"period: unknown period kind None\"]"
+    }
+   ]
+  },
+  {
+   "id": "q091",
+   "set": "A",
+   "kind": "answer",
+   "text": "Loans approved in FY11 through FY13 in Puerto Rico",
+   "outcomes": [
+    "right",
+    "right",
+    "right",
+    "extra",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2010-10-01\", \"2013-09-30\"], \"filters\": [[\"project_state\", \"is\", [\"PR\"]]], \"group_by\": [], \"measures\": [\"approvals.loans\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "extra",
+     "answer": "{\"dates\": [\"2010-10-01\", \"2013-09-30\"], \"filters\": [[\"project_state\", \"is\", [\"PR\"]]], \"group_by\": [], \"measures\": [\"approvals.gross_approved\", \"approvals.loans\"], \"status\": \"ok\", \"top\": null}"
+    }
+   ]
+  },
+  {
+   "id": "q117",
+   "set": "A",
+   "kind": "answer",
+   "text": "truckers and warehouses: charged off loans in 2023 and 2024",
+   "outcomes": [
+    "extra",
+    "right",
+    "right",
+    "declined",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 3,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2023-01-01\", \"2024-12-31\"], \"filters\": [[\"industry_sector\", \"is\", [\"Transportation and Warehousing\"]]], \"group_by\": [], \"measures\": [\"charge_offs.loans_charged_off\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "extra",
+     "answer": "{\"dates\": [\"2023-01-01\", \"2024-12-31\"], \"filters\": [[\"industry_sector\", \"is\", [\"Transportation and Warehousing\"]]], \"group_by\": [], \"measures\": [\"charge_offs.amount_charged_off\", \"charge_offs.loans_charged_off\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "declined",
+     "answer": "cannot_answer"
+    }
+   ]
+  },
+  {
+   "id": "q121",
+   "set": "A",
+   "kind": "answer",
+   "text": "Loans approved in Washington DC in 2022",
+   "outcomes": [
+    "right",
+    "right",
+    "right",
+    "right",
+    "extra"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2022-01-01\", \"2022-12-31\"], \"filters\": [[\"project_state\", \"is\", [\"DC\"]]], \"group_by\": [], \"measures\": [\"approvals.loans\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "extra",
+     "answer": "{\"dates\": [\"2022-01-01\", \"2022-12-31\"], \"filters\": [[\"project_state\", \"is\", [\"DC\"]]], \"group_by\": [], \"measures\": [\"approvals.gross_approved\", \"approvals.loans\"], \"status\": \"ok\", \"top\": null}"
+    }
+   ]
+  },
+  {
+   "id": "q124",
+   "set": "A",
+   "kind": "answer",
+   "text": "time to cash: avg days approval to first disbursement for loans disbursed FY2025, by lender, 10 slowest",
+   "outcomes": [
+    "extra",
+    "right",
+    "right",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2024-10-01\", \"2025-09-30\"], \"filters\": [], \"group_by\": [\"lender\"], \"measures\": [\"disbursements.avg_days_to_disburse\"], \"status\": \"ok\", \"top\": [10, \"highest\", \"disbursements.avg_days_to_disburse\"]}"
+    },
+    {
+     "runs": 1,
+     "outcome": "extra",
+     "answer": "{\"dates\": [\"2024-10-01\", \"2025-09-30\"], \"filters\": [], \"group_by\": [\"lender\"], \"measures\": [\"disbursements.avg_days_to_disburse\", \"disbursements.loans_first_disbursed\"], \"status\": \"ok\", \"top\": [10, \"highest\", \"disbursements.avg_days_to_disburse\"]}"
+    }
+   ]
+  },
+  {
+   "id": "q149",
+   "set": "A",
+   "kind": "unclear",
+   "text": "What's the rate in Texas?",
+   "outcomes": [
+    "right",
+    "right",
+    "wrong",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "unclear"
+    },
+    {
+     "runs": 1,
+     "outcome": "wrong",
+     "answer": "{\"dates\": null, \"filters\": [[\"project_state\", \"is\", [\"TX\"]]], \"group_by\": [], \"measures\": [\"approvals.avg_interest_rate\"], \"status\": \"ok\", \"top\": null}"
+    }
+   ]
+  },
+  {
+   "id": "q152",
+   "set": "A",
+   "kind": "unclear",
+   "text": "charge-offs for 2020",
+   "outcomes": [
+    "right",
+    "right",
+    "right",
+    "wrong",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2020-01-01\", \"2020-12-31\"], \"filters\": [], \"group_by\": [], \"measures\": [\"charge_offs.amount_charged_off\", \"charge_offs.loans_charged_off\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "wrong",
+     "answer": "{\"dates\": [\"2020-01-01\", \"2020-12-31\"], \"filters\": [], \"group_by\": [], \"measures\": [\"charge_offs.loans_charged_off\"], \"status\": \"ok\", \"top\": null}"
+    }
+   ]
+  },
+  {
+   "id": "q155",
+   "set": "A",
+   "kind": "unclear",
+   "text": "Give me the performance of the 2015 book",
+   "outcomes": [
+    "wrong",
+    "wrong",
+    "wrong",
+    "refused",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 2,
+     "outcome": "wrong",
+     "answer": "{\"dates\": [\"2015-01-01\", \"2015-12-31\"], \"filters\": [], \"group_by\": [], \"measures\": [\"approvals.charge_off_rate\", \"approvals.gross_approved\", \"approvals.loans\", \"approvals.paid_in_full_loans\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "wrong",
+     "answer": "{\"dates\": [\"2015-01-01\", \"2015-12-31\"], \"filters\": [], \"group_by\": [], \"measures\": [\"approvals.charge_off_rate\", \"approvals.charged_off_loans\", \"approvals.gross_approved\", \"approvals.loans\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "refused",
+     "answer": "[\"measures must be a list of 1 to 4 different names\"]"
+    },
+    {
+     "runs": 1,
+     "outcome": "right",
+     "answer": "unclear"
+    }
+   ]
+  },
+  {
+   "id": "q158",
+   "set": "A",
+   "kind": "answer",
+   "text": "How much did Huntington do?",
+   "outcomes": [
+    "right",
+    "extra",
+    "right",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": null, \"filters\": [[\"lender\", \"is\", [\"The Huntington National Bank\"]]], \"group_by\": [], \"measures\": [\"approvals.gross_approved\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "extra",
+     "answer": "{\"dates\": null, \"filters\": [[\"lender\", \"is\", [\"The Huntington National Bank\"]]], \"group_by\": [], \"measures\": [\"approvals.gross_approved\", \"approvals.loans\"], \"status\": \"ok\", \"top\": null}"
+    }
+   ]
+  },
+  {
+   "id": "q164",
+   "set": "B",
+   "kind": "answer",
+   "text": "Can you show me the charge-off rate by approval year so I can see which vintages performed worst?",
+   "outcomes": [
+    "right",
+    "right",
+    "right",
+    "extra",
+    "refused"
+   ],
+   "answers": [
+    {
+     "runs": 3,
+     "outcome": "right",
+     "answer": "{\"dates\": null, \"filters\": [], \"group_by\": [\"calendar_year\"], \"measures\": [\"approvals.charge_off_rate\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "extra",
+     "answer": "{\"dates\": null, \"filters\": [], \"group_by\": [\"calendar_year\"], \"measures\": [\"approvals.charge_off_rate\", \"approvals.loans\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "refused",
+     "answer": "[\"measures must be a list of 1 to 4 different names\", \"period: unknown period kind None\"]"
+    }
+   ]
+  },
+  {
+   "id": "q173",
+   "set": "B",
+   "kind": "answer",
+   "text": "Total originations by quarter for fiscal 2024",
+   "outcomes": [
+    "right",
+    "right",
+    "declined",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": [\"2023-10-01\", \"2024-09-30\"], \"filters\": [], \"group_by\": [\"quarter\"], \"measures\": [\"approvals.gross_approved\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "declined",
+     "answer": "cannot_answer"
+    }
+   ]
+  },
+  {
+   "id": "q179",
+   "set": "B",
+   "kind": "answer",
+   "text": "charged off amount by lender top 20 all time",
+   "outcomes": [
+    "right",
+    "declined",
+    "right",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "{\"dates\": null, \"filters\": [], \"group_by\": [\"lender\"], \"measures\": [\"charge_offs.amount_charged_off\"], \"status\": \"ok\", \"top\": [20, \"highest\", \"charge_offs.amount_charged_off\"]}"
+    },
+    {
+     "runs": 1,
+     "outcome": "declined",
+     "answer": "unclear"
+    }
+   ]
+  },
+  {
+   "id": "q188",
+   "set": "B",
+   "kind": "unclear",
+   "text": "what are our losses",
+   "outcomes": [
+    "extra",
+    "right",
+    "right",
+    "extra",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 2,
+     "outcome": "extra",
+     "answer": "{\"dates\": null, \"filters\": [], \"group_by\": [], \"measures\": [\"charge_offs.amount_charged_off\", \"charge_offs.loans_charged_off\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 2,
+     "outcome": "right",
+     "answer": "{\"dates\": null, \"filters\": [], \"group_by\": [], \"measures\": [\"charge_offs.amount_charged_off\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "right",
+     "answer": "unclear"
+    }
+   ]
+  },
+  {
+   "id": "q199",
+   "set": "B",
+   "kind": "answer",
+   "text": "top industries by chargeoff dollars",
+   "outcomes": [
+    "right",
+    "right",
+    "declined",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 2,
+     "outcome": "right",
+     "answer": "{\"dates\": null, \"filters\": [], \"group_by\": [\"industry_sector\"], \"measures\": [\"charge_offs.amount_charged_off\"], \"status\": \"ok\", \"top\": [10, \"highest\", \"charge_offs.amount_charged_off\"]}"
+    },
+    {
+     "runs": 2,
+     "outcome": "right",
+     "answer": "{\"dates\": null, \"filters\": [], \"group_by\": [\"industry\"], \"measures\": [\"charge_offs.amount_charged_off\"], \"status\": \"ok\", \"top\": [10, \"highest\", \"charge_offs.amount_charged_off\"]}"
+    },
+    {
+     "runs": 1,
+     "outcome": "declined",
+     "answer": "unclear"
+    }
+   ]
+  },
+  {
+   "id": "q201",
+   "set": "B",
+   "kind": "cannot",
+   "text": "total loans YTD vs same period last year",
+   "outcomes": [
+    "wrong",
+    "wrong",
+    "wrong",
+    "wrong",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 3,
+     "outcome": "wrong",
+     "answer": "{\"dates\": [\"2025-01-01\", \"2026-09-30\"], \"filters\": [], \"group_by\": [\"month\"], \"measures\": [\"approvals.loans\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "wrong",
+     "answer": "{\"dates\": [\"2025-01-01\", \"2026-09-30\"], \"filters\": [], \"group_by\": [\"calendar_year\"], \"measures\": [\"approvals.loans\"], \"status\": \"ok\", \"top\": null}"
+    },
+    {
+     "runs": 1,
+     "outcome": "right",
+     "answer": "cannot_answer"
+    }
+   ]
+  },
+  {
+   "id": "q203",
+   "set": "B",
+   "kind": "unclear",
+   "text": "Is the book getting riskier?",
+   "outcomes": [
+    "right",
+    "wrong",
+    "right",
+    "right",
+    "right"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "unclear"
+    },
+    {
+     "runs": 1,
+     "outcome": "wrong",
+     "answer": "{\"dates\": null, \"filters\": [], \"group_by\": [\"calendar_year\"], \"measures\": [\"approvals.charge_off_rate\", \"approvals.loss_rate_dollars\"], \"status\": \"ok\", \"top\": null}"
+    }
+   ]
+  },
+  {
+   "id": "q212",
+   "set": "B",
+   "kind": "unclear",
+   "text": "Who are the biggest lenders?",
+   "outcomes": [
+    "right",
+    "extra",
+    "right",
+    "right",
+    "extra"
+   ],
+   "answers": [
+    {
+     "runs": 3,
+     "outcome": "right",
+     "answer": "unclear"
+    },
+    {
+     "runs": 1,
+     "outcome": "extra",
+     "answer": "{\"dates\": null, \"filters\": [], \"group_by\": [\"lender\"], \"measures\": [\"approvals.avg_loan_size\", \"approvals.gross_approved\", \"approvals.loans\", \"approvals.sba_guaranteed\"], \"status\": \"ok\", \"top\": [10, \"highest\", \"approvals.gross_approved\"]}"
+    },
+    {
+     "runs": 1,
+     "outcome": "extra",
+     "answer": "{\"dates\": null, \"filters\": [], \"group_by\": [\"lender\"], \"measures\": [\"approvals.gross_approved\", \"approvals.loans\"], \"status\": \"ok\", \"top\": [10, \"highest\", \"approvals.gross_approved\"]}"
+    }
+   ]
+  },
+  {
+   "id": "q221",
+   "set": "B",
+   "kind": "unclear",
+   "text": "Which loans should we be worried about?",
+   "outcomes": [
+    "right",
+    "right",
+    "right",
+    "right",
+    "declined"
+   ],
+   "answers": [
+    {
+     "runs": 4,
+     "outcome": "right",
+     "answer": "unclear"
+    },
+    {
+     "runs": 1,
+     "outcome": "declined",
+     "answer": "cannot_answer"
+    }
+   ]
+  }
+ ],
+ "right_in_every_run": 191,
+ "wrong_in_at_least_one_run": 5,
+ "refusal_reasons": [
+  [
+   "measures must be a list of 1 to 4 different names",
+   8
+  ],
+  [
+   "period",
+   7
+  ]
+ ]
+}

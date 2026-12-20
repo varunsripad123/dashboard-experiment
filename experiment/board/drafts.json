@@ -1,0 +1,450 @@
+{
+ "model": "haiku",
+ "times": 3,
+ "rules": [
+  {
+   "rule": "state-charge-off-rate",
+   "ask": "Charge-off rate and loans disbursed by state for loans approved in fiscal years 2015 to 2019",
+   "drafts": [
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "approvals.charge_off_rate",
+       "approvals.disbursed_loans"
+      ],
+      "group_by": [
+       "project_state"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "fiscal_years",
+       "from": 2015,
+       "to": 2019
+      },
+      "top": null
+     }
+    },
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "approvals.charge_off_rate",
+       "approvals.disbursed_loans"
+      ],
+      "group_by": [
+       "project_state"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "fiscal_years",
+       "from": 2015,
+       "to": 2019
+      },
+      "top": null
+     }
+    },
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "approvals.charge_off_rate",
+       "approvals.disbursed_loans"
+      ],
+      "group_by": [
+       "project_state"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "fiscal_years",
+       "from": 2015,
+       "to": 2019
+      },
+      "top": null
+     }
+    }
+   ]
+  },
+  {
+   "rule": "sector-charge-offs-rising",
+   "ask": "Dollars charged off in the last 12 months, by industry sector",
+   "drafts": [
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "charge_offs.amount_charged_off"
+      ],
+      "group_by": [
+       "industry_sector"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 12
+      },
+      "top": null
+     }
+    },
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "charge_offs.amount_charged_off"
+      ],
+      "group_by": [
+       "industry_sector"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 12
+      },
+      "top": null
+     }
+    },
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "charge_offs.amount_charged_off"
+      ],
+      "group_by": [
+       "industry_sector"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 12
+      },
+      "top": null
+     }
+    }
+   ]
+  },
+  {
+   "rule": "lender-share-of-charge-offs",
+   "ask": "Dollars charged off in the last 12 months, by lender",
+   "drafts": [
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "charge_offs.amount_charged_off"
+      ],
+      "group_by": [
+       "lender"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 12
+      },
+      "top": null
+     }
+    },
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "charge_offs.amount_charged_off"
+      ],
+      "group_by": [
+       "lender"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 12
+      },
+      "top": null
+     }
+    },
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "charge_offs.amount_charged_off"
+      ],
+      "group_by": [
+       "lender"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 12
+      },
+      "top": null
+     }
+    }
+   ]
+  },
+  {
+   "rule": "district-lending-falling",
+   "ask": "Total dollars approved in the last 12 months by SBA district office",
+   "drafts": [
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "approvals.gross_approved"
+      ],
+      "group_by": [
+       "district_office"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 12
+      },
+      "top": null
+     }
+    },
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "approvals.gross_approved"
+      ],
+      "group_by": [
+       "district_office"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 12
+      },
+      "top": null
+     }
+    },
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "approvals.gross_approved"
+      ],
+      "group_by": [
+       "district_office"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 12
+      },
+      "top": null
+     }
+    }
+   ]
+  },
+  {
+   "rule": "slow-first-disbursement",
+   "ask": "Average days from approval to first disbursement and number of loans first disbursed, by processing method, for loans first disbursed in the last 12 months",
+   "drafts": [
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "disbursements.avg_days_to_disburse",
+       "disbursements.loans_first_disbursed"
+      ],
+      "group_by": [
+       "processing_method"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 12
+      },
+      "top": null
+     }
+    },
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "disbursements.avg_days_to_disburse",
+       "disbursements.loans_first_disbursed"
+      ],
+      "group_by": [
+       "processing_method"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 12
+      },
+      "top": null
+     }
+    },
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "disbursements.avg_days_to_disburse",
+       "disbursements.loans_first_disbursed"
+      ],
+      "group_by": [
+       "processing_method"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 12
+      },
+      "top": null
+     }
+    }
+   ]
+  },
+  {
+   "rule": "lender-dollar-loss-rate",
+   "ask": "Dollars charged off as a percentage of dollars approved, and number of loans, by lender, for loans approved in fiscal years 2015 through 2019",
+   "drafts": [
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "approvals.loss_rate_dollars",
+       "approvals.loans"
+      ],
+      "group_by": [
+       "lender"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "fiscal_years",
+       "from": 2015,
+       "to": 2019
+      },
+      "top": null
+     }
+    },
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "approvals.loss_rate_dollars",
+       "approvals.loans"
+      ],
+      "group_by": [
+       "lender"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "fiscal_years",
+       "from": 2015,
+       "to": 2019
+      },
+      "top": null
+     }
+    },
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "approvals.loss_rate_dollars",
+       "approvals.loans"
+      ],
+      "group_by": [
+       "lender"
+      ],
+      "filters": [],
+      "period": {
+       "kind": "fiscal_years",
+       "from": 2015,
+       "to": 2019
+      },
+      "top": null
+     }
+    }
+   ]
+  },
+  {
+   "rule": "charge-offs-quarter-on-quarter",
+   "ask": "How many loans were charged off in the last 3 months?",
+   "drafts": [
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "charge_offs.loans_charged_off"
+      ],
+      "group_by": [],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 3
+      },
+      "top": null
+     }
+    },
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "charge_offs.loans_charged_off"
+      ],
+      "group_by": [],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 3
+      },
+      "top": null
+     }
+    },
+    {
+     "verdict": "same picks",
+     "pick": {
+      "status": "ok",
+      "measures": [
+       "charge_offs.loans_charged_off"
+      ],
+      "group_by": [],
+      "filters": [],
+      "period": {
+       "kind": "last_n",
+       "unit": "months",
+       "n": 3
+      },
+      "top": null
+     }
+    }
+   ]
+  }
+ ]
+}

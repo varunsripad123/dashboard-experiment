@@ -1,0 +1,25 @@
+{
+ "about": "Decisions people have recorded against items on the board. A decision covers one item of one rule, at the level it had when the decision was made, until a date. `outcome` is approve (do what the card recommends), escalate (pass it up) or dismiss (no action). While a decision holds, the item is shown as decided. If the item gets worse than the level it was decided at, or the date passes, it comes back. The page's buttons write the same format: export from the page and merge it in here. These two are examples.",
+ "decisions": [
+  {
+   "rule": "lender-share-of-charge-offs",
+   "item": "TD Bank, National Association",
+   "level": "watch",
+   "outcome": "dismiss",
+   "decision": "Reviewed. Its share of charge-offs is close to its share of lending. No action.",
+   "by": "Portfolio management lead (example)",
+   "on": "2026-09-12",
+   "until": "2026-12-31"
+  },
+  {
+   "rule": "state-charge-off-rate",
+   "item": "FL",
+   "level": "watch",
+   "outcome": "dismiss",
+   "decision": "Reviewed. Keep watching, no change to underwriting.",
+   "by": "Credit risk lead (example)",
+   "on": "2026-03-20",
+   "until": "2026-12-31"
+  }
+ ]
+}

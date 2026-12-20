@@ -293,19 +293,29 @@ def canonical(pick):
     }
 
 
-def assemble(pick, cat):
-    """SQL for a pick that passed check(). Column order: group fields A to Z, then measures A to Z."""
+def where_parts(c, cat):
+    """The conditions of a canonical pick: the dataset's date is present, the period, and the filters."""
+    d = cat["datasets"][c["measures"][0].split(".")[0]]["date"]
+    where = ["%s IS NOT NULL" % d]
+    if c["dates"]:
+        where.append("%s BETWEEN '%s' AND '%s'" % (d, c["dates"][0], c["dates"][1]))
+    for field, op, values in c["filters"]:
+        where.append("%s %s (%s)" % (cat["fields"][field]["sql"].format(d=d), "IN" if op == "is" else "NOT IN", ", ".join(quote(v) for v in values)))
+    return where
+
+
+def assemble(pick, cat, dates=None):
+    """SQL for a pick that passed check(). Column order: group fields A to Z, then measures A to Z.
+    dates = (first day, last day) replaces the pick's own period; the decision board uses it for "the period before"."""
     c = canonical(pick)
+    if dates:
+        c["dates"] = [dates[0].isoformat(), dates[1].isoformat()]
     ds = cat["datasets"][c["measures"][0].split(".")[0]]
     d = ds["date"]
     groups = [(g, cat["fields"][g]["sql"].format(d=d)) for g in c["group_by"]]
     cols = ["%s AS `%s`" % (sql, g) for g, sql in groups]
     cols += ["%s AS `%s`" % (cat["measures"][m]["sql"], m.split(".")[1]) for m in c["measures"]]
-    where = ["%s IS NOT NULL" % d]
-    if c["dates"]:
-        where.append("%s BETWEEN '%s' AND '%s'" % (d, c["dates"][0], c["dates"][1]))
-    for field, op, values in c["filters"]:
-        where.append("%s %s (%s)" % (cat["fields"][field]["sql"], "IN" if op == "is" else "NOT IN", ", ".join(quote(v) for v in values)))
+    where = where_parts(c, cat)
     sql = "SELECT " + ",\n       ".join(cols) + "\n" + FROM + "\nWHERE " + "\n  AND ".join(where)
     if groups:
         sql += "\nGROUP BY " + ", ".join(str(i + 1) for i in range(len(groups)))

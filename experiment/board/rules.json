@@ -1,0 +1,94 @@
+{
+ "about": "What the decision board watches. Each rule names a measure from the catalog (picker/catalog.json), what to split it by, a period, and the line that makes a row worth a person's attention. The limits here are made up for the demonstration; in a real setting the owner of the rule sets them. `ask` is the rule's numbers in plain English: draft.py gives it to a model and compares the model's picks with `pick`. `explain` names the breakdowns code runs for each flagged row to say what is inside it (share = how concentrated, delta = what moved, worst = where the number is highest). `loans` says which of the row's loans to list and in what order.",
+ "rules": [
+  {
+   "id": "state-charge-off-rate",
+   "title": "Charge-off rate by state, loans approved FY2015 to FY2019",
+   "ask": "Charge-off rate and loans disbursed by state for loans approved in fiscal years 2015 to 2019",
+   "pick": {"status": "ok", "measures": ["approvals.charge_off_rate", "approvals.disbursed_loans"], "group_by": ["project_state"], "filters": [], "period": {"kind": "fiscal_years", "from": 2015, "to": 2019}, "top": null},
+   "watch": "approvals.charge_off_rate",
+   "check": {"type": "limit", "direction": "above", "watch": 9.5, "act": 11},
+   "size": {"measure": "approvals.disbursed_loans", "at_least": 1000, "label": "loans disbursed"},
+   "owner": "Credit risk",
+   "action": "Review underwriting and lender mix for new loans in this state.",
+   "explain": [{"by": "lender", "kind": "share", "measure": "approvals.charged_off_loans", "of": "the charged-off loans"}, {"by": "industry_sector", "kind": "worst", "size": {"measure": "approvals.disbursed_loans", "at_least": 500, "label": "loans disbursed"}}],
+   "loans": {"what": "charged-off loans", "filters": [{"field": "loan_status", "op": "is", "values": ["CHGOFF"]}], "sort": "charge_off_amount", "columns": ["approval_date", "lender", "industry", "gross_approval", "charge_off_date", "charge_off_amount"]}
+  },
+  {
+   "id": "sector-charge-offs-rising",
+   "title": "Charge-off dollars by industry sector, last 12 months against the 12 before",
+   "ask": "Dollars charged off in the last 12 months, by industry sector",
+   "pick": {"status": "ok", "measures": ["charge_offs.amount_charged_off"], "group_by": ["industry_sector"], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 12}, "top": null},
+   "watch": "charge_offs.amount_charged_off",
+   "check": {"type": "change", "direction": "up", "watch": 15, "act": 30},
+   "size": {"measure": "charge_offs.amount_charged_off", "at_least": 10000000, "label": "charged off"},
+   "owner": "Credit risk",
+   "action": "Look at which lenders and loan sizes drive the rise before the next credit committee.",
+   "explain": [{"by": "lender", "kind": "delta"}, {"by": "project_state", "kind": "delta"}],
+   "loans": {"what": "loans charged off in the period", "sort": "charge_off_amount", "columns": ["charge_off_date", "lender", "project_state", "industry", "gross_approval", "charge_off_amount"]}
+  },
+  {
+   "id": "lender-share-of-charge-offs",
+   "title": "Each lender's share of charge-off dollars, last 12 months",
+   "ask": "Dollars charged off in the last 12 months, by lender",
+   "pick": {"status": "ok", "measures": ["charge_offs.amount_charged_off"], "group_by": ["lender"], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 12}, "top": null},
+   "watch": "charge_offs.amount_charged_off",
+   "check": {"type": "share", "watch": 5, "act": 8},
+   "owner": "Portfolio management",
+   "action": "Check whether the share is in line with this lender's share of lending.",
+   "explain": [{"by": "industry_sector", "kind": "share", "measure": "charge_offs.amount_charged_off", "of": "this lender's charged-off dollars"}, {"by": "project_state", "kind": "share", "measure": "charge_offs.amount_charged_off", "of": "this lender's charged-off dollars"}],
+   "loans": {"what": "loans charged off in the period", "sort": "charge_off_amount", "columns": ["charge_off_date", "project_state", "industry", "approval_date", "gross_approval", "charge_off_amount"]}
+  },
+  {
+   "id": "district-lending-falling",
+   "title": "Approved dollars by district office, last 12 months against the 12 before",
+   "ask": "Total dollars approved in the last 12 months by SBA district office",
+   "pick": {"status": "ok", "measures": ["approvals.gross_approved"], "group_by": ["district_office"], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 12}, "top": null},
+   "watch": "approvals.gross_approved",
+   "check": {"type": "change", "direction": "down", "watch": 25, "act": 40},
+   "size": {"measure": "approvals.gross_approved", "at_least": 100000000, "on": "previous", "label": "approved"},
+   "owner": "Regional lending",
+   "action": "Ask the district office what changed: lender activity, demand, or staffing.",
+   "explain": [{"by": "lender", "kind": "delta"}, {"by": "industry_sector", "kind": "delta"}],
+   "loans": {"what": "loans approved in the period", "sort": "gross_approval", "columns": ["approval_date", "lender", "industry", "processing_method", "loan_status", "gross_approval"]}
+  },
+  {
+   "id": "slow-first-disbursement",
+   "title": "Average days from approval to first disbursement, by processing method, last 12 months",
+   "ask": "Average days from approval to first disbursement and number of loans first disbursed, by processing method, for loans first disbursed in the last 12 months",
+   "pick": {"status": "ok", "measures": ["disbursements.avg_days_to_disburse", "disbursements.loans_first_disbursed"], "group_by": ["processing_method"], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 12}, "top": null},
+   "watch": "disbursements.avg_days_to_disburse",
+   "check": {"type": "limit", "direction": "above", "watch": 60, "act": 90},
+   "size": {"measure": "disbursements.loans_first_disbursed", "at_least": 200, "label": "loans first disbursed"},
+   "owner": "Operations",
+   "action": "Find where loans in this method wait between approval and first disbursement.",
+   "explain": [{"by": "loan_size_band", "kind": "worst", "size": {"measure": "disbursements.loans_first_disbursed", "at_least": 100, "label": "loans first disbursed"}}, {"by": "lender", "kind": "worst", "size": {"measure": "disbursements.loans_first_disbursed", "at_least": 100, "label": "loans first disbursed"}}],
+   "loans": {"what": "loans first disbursed in the period", "sort": "days_to_disburse", "columns": ["approval_date", "first_disbursement_date", "lender", "project_state", "gross_approval", "days_to_disburse"]}
+  },
+  {
+   "id": "lender-dollar-loss-rate",
+   "title": "Dollar loss rate by lender, loans approved FY2015 to FY2019",
+   "ask": "Dollars charged off as a percentage of dollars approved, and number of loans, by lender, for loans approved in fiscal years 2015 through 2019",
+   "pick": {"status": "ok", "measures": ["approvals.loss_rate_dollars", "approvals.loans"], "group_by": ["lender"], "filters": [], "period": {"kind": "fiscal_years", "from": 2015, "to": 2019}, "top": null},
+   "watch": "approvals.loss_rate_dollars",
+   "check": {"type": "limit", "direction": "above", "watch": 8, "act": 12},
+   "size": {"measure": "approvals.loans", "at_least": 1000, "label": "loans approved"},
+   "owner": "Portfolio management",
+   "action": "Review this lender's loans from these years and its current delegated authority.",
+   "explain": [{"by": "industry_sector", "kind": "worst", "size": {"measure": "approvals.loans", "at_least": 100, "label": "loans approved"}}, {"by": "project_state", "kind": "share", "measure": "approvals.charge_off_amount", "of": "this lender's charged-off dollars"}],
+   "loans": {"what": "charged-off loans", "filters": [{"field": "loan_status", "op": "is", "values": ["CHGOFF"]}], "sort": "charge_off_amount", "columns": ["approval_date", "project_state", "industry", "gross_approval", "charge_off_date", "charge_off_amount"]}
+  },
+  {
+   "id": "charge-offs-quarter-on-quarter",
+   "title": "Loans charged off, last 3 months against the 3 before",
+   "ask": "How many loans were charged off in the last 3 months?",
+   "pick": {"status": "ok", "measures": ["charge_offs.loans_charged_off"], "group_by": [], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 3}, "top": null},
+   "watch": "charge_offs.loans_charged_off",
+   "check": {"type": "change", "direction": "up", "watch": 20, "act": 40},
+   "owner": "Credit risk",
+   "action": "Raise at the monthly risk meeting.",
+   "explain": [{"by": "industry_sector", "kind": "delta"}],
+   "loans": {"what": "loans charged off in the period", "sort": "charge_off_amount", "columns": ["charge_off_date", "lender", "project_state", "industry", "gross_approval", "charge_off_amount"]}
+  }
+ ]
+}

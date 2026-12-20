@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision board</title>
+<!-- One file, no libraries, no network. board.py puts the board's data where it says BOARD below. -->
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #ffffff; --ink: #1c1b19; --soft: #5f5c55; --line: #e3e0d8;
+    --act: #b3261e; --act-bg: #fbeceb; --watch: #8a5a00; --watch-bg: #fbf1dc; --ok: #1f6b3a; --ok-bg: #e7f3ea; --done: #4a4f57; --done-bg: #eceef1;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161614; --card: #1f1f1c; --ink: #eceae4; --soft: #a5a199; --line: #33322e;
+      --act: #ff8a80; --act-bg: #3a1c1a; --watch: #f1c36b; --watch-bg: #382b12; --ok: #7fd09a; --ok-bg: #16301f; --done: #b4bac4; --done-bg: #2a2d32; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--soft); margin: 0 0 24px; }
+  .counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 32px; }
+  .count { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .count b { display: block; font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .count span { color: var(--soft); font-size: 13px; }
+  .count.act b { color: var(--act); } .count.watch b { color: var(--watch); } .count.ok b { color: var(--ok); }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); margin: 32px 0 10px; font-weight: 600; }
+  .item { background: var(--card); border: 1px solid var(--line); border-left-width: 4px; border-radius: 10px; padding: 16px 18px; margin-bottom: 10px; }
+  .item.act { border-left-color: var(--act); } .item.watch { border-left-color: var(--watch); } .item.decided { border-left-color: var(--done); }
+  .top { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .label { font-size: 18px; font-weight: 650; }
+  .tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.act { color: var(--act); background: var(--act-bg); } .tag.watch { color: var(--watch); background: var(--watch-bg); }
+  .tag.decided { color: var(--done); background: var(--done-bg); } .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .why { margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+  .meta { color: var(--soft); font-size: 13px; margin: 0; }
+  .do { margin: 10px 0 0; }
+  .do b, .note b { font-weight: 600; }
+  .note { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--done-bg); font-size: 14px; }
+  .note.back { background: var(--act-bg); }
+  details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; color: var(--soft); font-size: 13px; }
+  summary:hover { color: var(--ink); }
+  dl { display: grid; grid-template-columns: 130px 1fr; gap: 6px 14px; margin: 12px 0 0; font-size: 14px; }
+  dt { color: var(--soft); } dd { margin: 0; min-width: 0; }
+  code, pre { font-family: var(--mono); font-size: 12.5px; }
+  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 4px 0 0; overflow-x: auto; white-space: pre; }
+  .rule { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .rule p { margin: 0; flex: 1 1 320px; }
+  .rule details { flex: 1 1 100%; }
+  .infer { margin: 10px 0 0; padding: 0 0 0 18px; } .infer li { margin: 2px 0; }
+  .infer-h { margin: 12px 0 0; font-size: 13px; color: var(--soft); font-weight: 600; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  .acts input, .who input { flex: 1 1 200px; min-width: 0; font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+  button { font: inherit; font-size: 14px; font-weight: 600; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--soft); }
+  button.go { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  button.link { border: 0; padding: 0; background: none; color: var(--soft); font-weight: 400; text-decoration: underline; }
+  .who { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: -8px 0 24px; font-size: 14px; color: var(--soft); }
+  .who input { flex: 0 1 220px; background: var(--card); }
+  .scroll { overflow: auto; max-height: 380px; margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { position: sticky; top: 0; background: var(--card); color: var(--soft); font-weight: 600; white-space: nowrap; }
+  td.d { white-space: nowrap; }
+  td.r, th.r { text-align: right; white-space: nowrap; }
+  tr.me td { background: var(--watch-bg); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  .small { color: var(--soft); font-size: 13px; margin: 8px 0 0; }
+  footer { margin-top: 40px; color: var(--soft); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+  footer p { margin: 0 0 6px; }
+  @media (max-width: 640px) { .counts { grid-template-columns: repeat(2, 1fr); } dl { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const BOARD = /*BOARD*/null;
+
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === "class") n.className = v; else n.setAttribute(k, v); }
+  for (const kid of kids.flat(3)) { if (kid != null) n.append(kid); }   // text is added as text, never as HTML
+  return n;
+}
+const day = d => new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+const LEVELS = { ok: 0, watch: 1, act: 2 };
+const OUTCOME = { approve: "Approved", escalate: "Escalated", dismiss: "Dismissed" };
+const KEY = "decision-board-v1";
+
+// Decisions made on this page. Kept in the browser; inside a bank this is a table written with the signed-in user's name.
+const store = { who: "", list: [] };
+try { Object.assign(store, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+
+// The decision that applies to an item now: one made on this page wins over one from the file.
+function standing(card, item) {
+  const mine = store.list.find(d => d.rule === card.id && d.item === item.label);
+  if (mine) {
+    if (mine.until < iso(new Date())) return { d: mine, mine: true, back: "The decision of " + day(mine.on) + " ran out on " + day(mine.until) + "." };
+    if (LEVELS[item.level] > LEVELS[mine.level]) return { d: mine, mine: true, back: "Decided on " + day(mine.on) + " when it was at \"" + mine.level + "\". It is now at \"" + item.level + "\"." };
+    return { d: mine, mine: true, decided: true };
+  }
+  if (item.decision) return { d: item.decision, decided: !!item.decided, back: item.reopened };
+  return null;
+}
+
+function table(head, rows, right, mark) {
+  return el("div", { class: "scroll" }, el("table", null,
+    el("thead", null, el("tr", null, head.map((h, i) => el("th", right[i] ? { class: "r" } : null, h)))),
+    el("tbody", null, rows.map((r, n) => el("tr", mark && mark(n) ? { class: "me" } : null, r.map((v, i) => el("td", right[i] || /^\d{4}-\d\d-\d\d$/.test(v) ? { class: right[i] ? "r" : "d" } : null, v == null ? "" : v)))))));
+}
+// A section that is only drawn when it is opened, so the page stays light.
+function lazy(title, build) {
+  const d = el("details", null, el("summary", null, title));
+  d.addEventListener("toggle", () => { if (d.open && d.children.length === 1) d.append(build()); });
+  return d;
+}
+
+function loansBehind(item) {
+  const l = item.loans;
+  if (!l) return null;
+  const n = l.total.toLocaleString("en-US");
+  return lazy("The loans behind it (" + n + ")", () => el("div", null,
+    el("p", { class: "small" }, l.rows.length < l.total ? "The " + l.rows.length + " largest by " + l.sorted_by.toLowerCase() + ", of " + n + " " + l.what + ". Borrower names are not held."
+      : "All " + n + " " + l.what + ". Borrower names are not held."),
+    table(l.columns, l.rows, l.right)));
+}
+
+function fullView(card, item) {
+  if (!card.split_by) return null;
+  const change = card.compare_kind === "change", share = card.compare_kind === "share";
+  const rows = card.rows.slice().sort((a, b) => LEVELS[b.level] - LEVELS[a.level] || a.label.localeCompare(b.label));
+  const head = [card.split_by[0].toUpperCase() + card.split_by.slice(1), "Now"], right = [false, true];
+  if (change) { head.push("Before", "Change"); right.push(true, true); }
+  if (share) { head.push("Share of total"); right.push(true); }
+  if (rows.some(r => r.size_text)) { head.push("Size"); right.push(true); }
+  head.push("Level"); right.push(false);
+  const pct = x => x == null ? "" : (change && x > 0 ? "+" : "") + x.toFixed(1) + "%";
+  const body = rows.map(r => {
+    const out = [r.label, r.value_text];
+    if (change) out.push(r.before_text || "none", pct(r.compare));
+    if (share) out.push(pct(r.compare));
+    if (head.includes("Size")) out.push(r.size_text);
+    out.push(r.level === "act" ? "Needs action" : r.level === "watch" ? "Watch" : "Within limits");
+    return out;
+  });
+  return lazy("Overall view: all " + card.rows.length + " rows checked", () => el("div", null,
+    el("p", { class: "small" }, card.title + ". " + card.items.length + " flagged, " + (card.rows.length - card.items.length) + " within limits" +
+      (card.not_checked ? ", " + card.not_checked + " more left out as too small" : "") + "."),
+    table(head, body, right, n => item && rows[n].label === item.label)));
+}
+
+function madeFrom(card, item) {
+  const m = card.made_from;
+  const rows = [];
+  const add = (k, v) => rows.push(el("dt", null, k), el("dd", null, v));
+  add("Rule", card.rule_text);
+  add("Checked", card.checked + (card.checked === 1 ? " row" : " rows") + " met the size test; " + card.items.length + " flagged");
+  for (const x of m.measures) add("Measure", [el("code", null, x.name), " " + x.meaning + ". Defined once in ", el("code", null, x.defined_in), "."]);
+  for (const x of m.split_by) add("Split by", [el("code", null, x.name), " " + x.meaning]);
+  if (m.filters.length) add("Filters", m.filters.join("; "));
+  add("Period", m.dates ? day(m.dates[0]) + " to " + day(m.dates[1]) : "all dates");
+  if (m.previous_dates) add("Period before", day(m.previous_dates[0]) + " to " + day(m.previous_dates[1]));
+  add("Query", [item ? "This number is the row for " + item.label + " in the result of:" : "", el("pre", null, m.query)]);
+  if (m.previous_query) add("Query before", el("pre", null, m.previous_query));
+  if (item) for (const x of item.inference || []) add("Behind it, by " + x.by, [x.text, el("pre", null, x.query)]);
+  if (item && item.loans) add("Loans query", el("pre", null, item.loans.query));
+  return lazy("How this number was made", () => el("dl", null, rows));
+}
+
+function decide(card, item, outcome, note) {
+  const now = new Date(), until = new Date(now.getTime() + 90 * 86400000);
+  store.list = store.list.filter(d => !(d.rule === card.id && d.item === item.label));
+  store.list.push({ rule: card.id, item: item.label, level: item.level, outcome, decision: note || OUTCOME[outcome] + ", no note.",
+    by: store.who || "not named", on: iso(now), until: iso(until) });
+  save(); render(BOARD);
+}
+function undo(card, item) { store.list = store.list.filter(d => !(d.rule === card.id && d.item === item.label)); save(); render(BOARD); }
+
+function itemCard(card, item) {
+  const st = standing(card, item), decided = st && st.decided, d = st && st.d;
+  const kind = decided ? "decided" : item.level;
+  const tag = decided ? (OUTCOME[d.outcome] || "Decided") : item.level === "act" ? "Needs action" : "Watch";
+  const note = el("input", { type: "text", placeholder: "Note (optional)", "aria-label": "Note for " + item.label });
+  const btn = (text, outcome, cls) => { const b = el("button", cls ? { class: cls } : null, text); b.addEventListener("click", () => decide(card, item, outcome, note.value.trim())); return b; };
+  let undoBtn = null;
+  if (st && st.mine) { undoBtn = el("button", { class: "link" }, "Undo"); undoBtn.addEventListener("click", () => undo(card, item)); }
+  return el("div", { class: "item " + kind },
+    el("div", { class: "top" }, el("span", { class: "label" }, item.label), el("span", { class: "tag " + kind }, tag)),
+    el("p", { class: "why" }, item.why),
+    el("p", { class: "meta" }, card.title + (item.size_text ? " · " + item.size_text : "") + " · Owner: " + card.owner),
+    (item.inference || []).length ? [el("p", { class: "infer-h" }, "What is behind it"), el("ul", { class: "infer" }, item.inference.map(x => el("li", null, x.text)))] : null,
+    decided ? null : el("p", { class: "do" }, el("b", null, "Recommended: "), card.action),
+    decided ? el("p", { class: "note" }, el("b", null, (OUTCOME[d.outcome] || "Decision") + ", " + day(d.on) + ": "), d.decision + " (" + d.by + ", holds until " + day(d.until) + ") ", undoBtn) : null,
+    !decided && st && st.back ? el("p", { class: "note back" }, el("b", null, "Back on the board: "), st.back + " Earlier decision: " + d.decision) : null,
+    decided ? null : el("div", { class: "acts" }, btn("Approve", "approve", "go"), btn("Escalate", "escalate"), btn("Dismiss", "dismiss"), note),
+    loansBehind(item), fullView(card, item), madeFrom(card, item));
+}
+
+function exportDecisions() {
+  const text = JSON.stringify({ about: "Decisions made on the decision board page. Merge into decisions.json.", decisions: store.list }, null, 1);
+  const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: "decisions-from-page.json" });
+  document.body.append(a); a.click(); a.remove();
+}
+
+function render(b) {
+  const all = b.cards.flatMap(c => c.items.map(i => [c, i]));
+  const isDecided = ([c, i]) => { const st = standing(c, i); return !!(st && st.decided); };
+  const act = all.filter(x => !isDecided(x) && x[1].level === "act");
+  const watch = all.filter(x => !isDecided(x) && x[1].level === "watch");
+  const decided = all.filter(isDecided);
+  const quiet = b.cards.filter(c => c.items.length === 0);
+  const app = document.getElementById("app");
+  const y = window.scrollY;
+  app.replaceChildren();
+  const count = (n, text, cls) => el("div", { class: "count " + cls }, el("b", null, String(n)), el("span", null, text));
+  const who = el("input", { type: "text", placeholder: "Your name", value: store.who || "", "aria-label": "Your name" });
+  who.addEventListener("change", () => { store.who = who.value.trim(); save(); });
+  const exp = el("button", null, "Export decisions (" + store.list.length + ")"); exp.addEventListener("click", exportDecisions);
+  app.append(
+    el("h1", null, "Decision board"),
+    el("p", { class: "sub" }, b.data + ", as of " + day(b.as_of) + ". " + b.cards.length + " rules, " +
+      b.cards.reduce((n, c) => n + c.checked, 0) + " rows checked, " + all.length + " flagged."),
+    el("div", { class: "who" }, "Deciding as", who, store.list.length ? exp : null),
+    el("div", { class: "counts" }, count(act.length, "need action", "act"), count(watch.length, "to watch", "watch"),
+      count(decided.length, "already decided", ""), count(quiet.length, "rules with nothing flagged", "ok")));
+  const section = (title, list) => { if (list.length) app.append(el("h2", null, title), ...list.map(([c, i]) => itemCard(c, i))); };
+  section("Needs action", act);
+  section("Watch", watch);
+  section("Already decided", decided);
+  if (quiet.length) app.append(el("h2", null, "Nothing flagged"), ...quiet.map(c =>
+    el("div", { class: "rule" }, el("span", { class: "tag ok" }, "Within limits"),
+      el("p", null, el("b", null, c.title), el("br"), c.rows.length === 1 ? c.rows[0].value_text + " now, " + (c.rows[0].before_text || "none") + " before. " : "", c.rule_text),
+      fullView(c, null), madeFrom(c, null))));
+  app.append(el("footer", null,
+    el("p", null, "The limits on this board are made up to show how it works. Nothing here is an assessment of any state, office or lender."),
+    el("p", null, "No model runs when this page is built or opened. Rules are files, every number and every \"what is behind it\" line comes from a query, and the comparison with each limit is arithmetic."),
+    el("p", null, "Decisions made here are kept in this browser only. Export them to put them in the decisions file.")));
+  window.scrollTo(0, y);
+}
+if (BOARD) render(BOARD); else document.getElementById("app").textContent = "Run board.py to build this page.";
+</script>
+</body>
+</html>

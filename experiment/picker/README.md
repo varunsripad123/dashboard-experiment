@@ -8,49 +8,71 @@ picks right.
 
 ## Result
 
-222 requests, each asked 5 times of Claude Haiku 5.5 (1,110 answers).
+222 requests, each asked 5 times of Claude Haiku 5.5, three ways (1,110 answers each).
 
-| | answers | right | declined | skipped | wrong |
-|---|---|---|---|---|---|
-| all | 1,110 | 1,077 (97.0%) | 23 | 2 | 8 (0.7%) |
-| written by the catalog's author (158 requests) | 790 | 775 (98.1%) | 8 | 1 | 6 |
-| written by a model that never saw the catalog (64 requests) | 320 | 302 (94.4%) | 15 | 1 | 2 |
-| requests the catalog can answer (166) | 830 | 803 (96.7%) | 19 | 2 | 6 |
-| requests the catalog cannot answer (38) | 190 | 189 (99.5%) | 0 | 0 | 1 |
-| requests a person should be asked about (18) | 90 | 85 (94.4%) | 4 | 0 | 1 |
+| | batches of about 56 | one call per request | one call, two notes added to the catalog |
+|---|---|---|---|
+| right | 1,077 (97.0%) | 1,042 (93.9%) | 1,062 (95.7%) |
+| right number, extra columns | 0 | 21 (1.9%) | 18 (1.6%) |
+| declined | 23 | 17 | 12 |
+| refused by the check | 0 | 11 | 8 |
+| skipped | 2 | 0 | 0 |
+| **wrong** | **8 (0.7%)** | **19 (1.7%)** | **10 (0.9%)** |
+| requests right in all 5 runs | 202 of 222 | 186 | 191 |
+| requests with the same result in all 5 runs | 199 of 222 (89.6%) | 184 (82.9%) | 186 (83.8%) |
+| time per request | not measured | median 2.0 s, 90% under 3.2 s | median 2.1 s, 90% under 3.1 s |
 
 - **Right**: the query built from the picks returns the same rows as a right answer, or the model correctly said
   "cannot answer" or "unclear".
+- **Right number, extra columns**: every number asked for is there, plus a measure nobody asked for (usually dollars
+  next to a count).
 - **Declined**: the model said "cannot answer" or "unclear" when an answer existed, or gave the other of the two. No
-  number is shown, so nothing wrong reaches the reader.
-- **Skipped**: the model left the request out of its answer file.
+  number is shown.
+- **Refused by the check**: the pick was not complete or not in the catalog, so no query ran. All 19 were "ok" with no
+  measure, and 18 of them also had no period.
+- **Skipped**: the model left the request out of its answer file (batches only).
 - **Wrong**: a query ran and its rows are not a right answer. This is the outcome that matters.
 
-No pick was outside the catalog: the check refused 0 of 1,108 answers.
+No pick named anything outside the catalog in any of the 3,328 answers.
 
-**Same every time?** 199 of 222 requests (89.6%) gave the same rows, or the same non-answer, in all five runs. 202 of
-222 were right in all five.
+## What the three runs show
 
-**Does asking several times and requiring agreement help?** Not much. Of the queries that ran, 1.0% were wrong when
-asked once and 0.7% when three runs had to agree. The mistakes that matter are repeated, not random: one request was
-wrong the same way in all five runs.
+**One call per request did worse than batches.** 1.7% wrong against 0.7%, and fewer requests came out the same every
+time. The reason is not known. One request shows the difference: "How many 7(a) loans were approved in fiscal year
+2019?" was called "unclear" in 5 of 5 batch runs, and in single calls it was filtered to the processing method
+"7a General" in 4 of 5, which is a wrong number.
 
-## The 8 wrong answers (4 requests)
+**Two lines added to the catalog fixed two requests.** The notes are in `pack/NOTES-v2.md`: every loan here is a 7(a)
+loan, and franchise brand is blank for non-franchises. Both requests they were written for went from wrong in 4 of 5
+runs to right in 5 of 5. Wrong answers fell from 19 to 10.
 
-| request | runs wrong | what happened |
+**After the notes, every wrong answer was on a request that should not have been answered.** Of the 830 answers to
+requests the catalog can answer, 0 were wrong. The 10 wrong answers were guesses on 5 requests that are vague or
+outside the format:
+
+| request | runs wrong | should have been |
 |---|---|---|
-| Largest franchise brands by loan count, top 15, all time | 5 of 5 | Grouped by franchise brand without keeping only franchises. The top row is the blank brand (853,408 non-franchise loans), so the list has 14 brands. The instructions say "do not add filters the request did not ask for", and the model followed that. |
-| charge-offs for 2020 | 1 of 5 | Count or dollars is not said. Four runs said "unclear"; one picked the count. |
-| total loans YTD vs same period last year | 1 of 5 | The format cannot compare two periods. Four runs said "cannot answer"; one returned all of 2025 next to nine months of 2026. |
-| loans with term over 20 yrs approved last yr, how many and avg amount | 1 of 5 | "last yr" was read as the 12 months to today instead of calendar 2025. |
+| total loans YTD vs same period last year | 4 of 5 | cannot answer: the format cannot compare two periods |
+| Give me the performance of the 2015 book | 3 of 5 | unclear: no measure is named |
+| What's the rate in Texas? | 1 of 5 | unclear: interest rate or charge-off rate |
+| charge-offs for 2020 | 1 of 5 | unclear: count or dollars |
+| Is the book getting riskier? | 1 of 5 | unclear |
 
-## Two declines worth knowing about
+**Asking three times and answering only when all three agree helps with single calls, not with batches.** Share of
+queries run that were wrong:
 
-- "How many 7(a) loans were approved in fiscal year 2019?" was called "unclear" in 5 of 5 runs. Every loan in the data
-  is a 7(a) loan, but the catalog never says so, and one processing method is named "7a General". The model could not
-  tell which was meant. That is a gap in the catalog, found by the model declining.
-- "How many Community Advantage loans were approved in total?" was "unclear" in 2 of 5 runs: the data has four
-  processing methods with that name in them.
+| | asked once | three must agree |
+|---|---|---|
+| batches | 1.0% | 0.7% |
+| one call per request | 2.3% | 0.3% |
+| one call, notes added | 1.2% | 0.07% |
+
+Agreement costs three calls and answers fewer requests (about 66% get a query instead of 75%; the rest are sent back
+to the person). In the batch runs the same mistake repeated, so agreement did not catch it.
+
+**Speed and cost.** One call makes the whole pick: median 2.0 seconds, 90% under 3.2 seconds, slowest 7.2 seconds.
+The tool reported about $0.48 per 1,000 requests, with about 12,400 tokens in and 410 out per call. Ramp's table
+times one small decision per call, so the numbers are not like for like.
 
 ## What was built
 
@@ -64,36 +86,45 @@ wrong the same way in all five runs.
   - Assembler: turns a checked pick into one `SELECT`. Nothing the model writes reaches the query except names and
     values that are in the catalog.
 - `pack/` is what the model reads: `INSTRUCTIONS.md` (the answer format and eight rules, such as "a year on its own is
-  a calendar year") and `CATALOG.md` (generated from the catalog).
+  a calendar year"), `CATALOG.md` (generated from the catalog) and `NOTES-v2.md` (the two added lines).
 - `questions.txt` has the 222 requests and the answers that count as right. 33 requests have more than one right
   answer.
   - Set A (158): written by the catalog's author, in business wording.
   - Set B (64): written by a separate model that was told only what the data is about. Used as it came.
   - 38 need something the catalog does not have. 18 are vague enough that a person should be asked.
-- `score.py` hands out the requests and scores the answers by running the queries on the real data and comparing rows.
-- `runs/haiku/` has the model's answers. `results/haiku.json` has every request that was not right in all five runs.
+- `call.py` makes one model call per request, with a JSON schema whose lists are the catalog's, and records the time
+  and cost of each call.
+- `score.py` scores the answers by running the queries on the real data and comparing rows.
+- `runs/` has the model's answers: `haiku` (batches), `haiku-single`, `haiku-single-v2`. `results/` has, for each,
+  every request that was not right in all five runs.
 
 ## How it was run
 
-Each run was 4 batches of 55 or 56 requests, in a different shuffled order each run, each batch given to a fresh
-Claude Haiku 5.5 with the two pack files. 20 batches in all. The model could not see the right answers and was told
-not to run anything.
+- **Batches**: each run was 4 batches of 55 or 56 requests, in a different shuffled order each run, each batch given
+  to a fresh Claude Haiku 5.5 agent with the two pack files. The agent wrote JSON freely and code checked it after.
+- **One call per request**: the Claude command-line tool in print mode, no tools, the same instructions and catalog as
+  the system prompt, the request as the only message, and the answer forced into the pick format by a JSON schema.
+  Eight calls at a time.
+
+In both, the model could not see the right answers.
 
 ## Limits
 
-- **Batches, not single calls.** Each model call answered about 56 requests in one go. A real system makes one call
-  per request, or one per decision as Ramp does. Neighbouring requests may have helped or hurt.
-- **No speed or cost numbers.** Nothing here measures latency, which is the main claim in Ramp's post.
-- **No forced choice.** The model wrote JSON freely and code checked it afterwards. A real system would force the
-  choice with a schema. It did not matter here (0 refused), but 2 requests were skipped.
-- **No confidence scores.** Ramp's decision model returns a score per option and asks the user when two are close. A
-  foundation model called this way gives no scores, so "unclear" is the model's own judgement.
-- **Default sampling.** The temperature could not be set. The repeat numbers are for default settings.
 - **One model.** Only Claude Haiku 5.5 was tried.
+- **Default sampling.** The temperature could not be set. The repeat numbers are for default settings.
+- **The schema is loose.** It forces names and values to be from the catalog, but not that an "ok" answer has a
+  measure and a period. That is where the 19 refusals came from.
+- **No confidence scores.** Ramp's decision model returns a score per option and asks the user when two are close. A
+  foundation model called this way gives no scores, so "unclear" is the model's own judgement. Agreement between
+  three calls is the stand-in tried here.
 - **Same author.** The catalog, the rules and set A were written by the same author, a Claude model. Set B is the
-  fairer test, and it scored lower (94.4% against 98.1%).
+  fairer test.
+- **The notes were written after seeing the misses.** They show that a miss can be fixed with a line in the catalog.
+  They do not show how a catalog does on requests nobody has seen yet.
 - **Right answers are judgement calls for vague requests.** Where two readings are reasonable, both are listed. A
-  different person would draw some of those lines differently. Nothing was relabelled after the runs.
+  different person would draw some of those lines differently. Nothing was relabelled after the runs. "Right number,
+  extra columns" was added as its own outcome after the single-call runs showed it; before that those counted as
+  wrong.
 - **Small catalog.** 27 measures and 24 fields on one table. A bank has hundreds of measures across many tables, with
   more names that sound alike.
 - **What the format cannot say.** No comparison of two periods, no medians, no "at least N" conditions, no
@@ -102,9 +133,14 @@ not to run anything.
 
 ## Run it
 
-Needs the test database container and the SBA files (`rill-trial/download_data.sh`).
+Needs the test database container and the SBA files (`rill-trial/download_data.sh`). `call.py` needs the Claude
+command-line tool, signed in.
 
     bash picker/db/load.sh
     python3 picker/pick.py catalog
     python3 picker/score.py expected
     python3 picker/score.py score haiku
+    python3 picker/call.py haiku-single 5
+    python3 picker/score.py score haiku-single
+    python3 picker/call.py haiku-single-v2 5 --notes picker/pack/NOTES-v2.md
+    python3 picker/score.py score haiku-single-v2
