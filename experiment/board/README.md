@@ -66,7 +66,8 @@ The limits are made up to show how the board works. Nothing here is an assessmen
 - **Arithmetic on made-up rows.** [test_board.py](test_board.py) puts 120 made-up loans in a scratch database where
   the right answer is known by hand. It checks all three kinds of rule, the minimum size, rows that sit exactly on a
   line, a row that vanished in the current period, the three kinds of "what is behind it" line, the loans list, the
-  full table, the decision states, and the period-before dates. 18 of 18 pass.
+  full table, the decision states, a number that is missing, limits that run downwards, and the period-before dates.
+  21 of 21 pass.
 - **Planted mistakes.** 18 mistakes were put into `board.py` one at a time (`>=` to `>`, size test dropped, period
   before off by a month, falls listed as rises, loans not limited to the item, and so on). The tests caught 17. The
   one missed was a fall sitting exactly on the act line; a row was added for it and it is now caught.
@@ -116,6 +117,8 @@ four rules agreed with the people who own them, then the board.
   a trend over more than two periods.
 - **A change rule compares two periods only.** Seasonal numbers will be flagged every year unless the rule compares
   with the same period a year before. That option is not built.
+- **A missing number is "could not check".** A rate with nothing to divide by is shown as not checked and counted on
+  the page. It is never treated as within limits.
 - **"What is behind it" states facts, not causes.** "Three lenders hold 49%" does not say whether that is unusual;
   a lender with half the lending would be expected to have half the charge-offs. Comparing each share with a
   baseline is not built.

@@ -835,6 +835,7 @@
      "size_text": "6,010 loans disbursed"
     }
    ],
+   "could_not_check": 0,
    "compare_kind": "limit",
    "split_by": "state",
    "level": "act",
@@ -1442,6 +1443,7 @@
      "size_text": null
     }
    ],
+   "could_not_check": 0,
    "compare_kind": "change",
    "split_by": "sector",
    "level": "act",
@@ -5915,6 +5917,7 @@
      "size_text": null
     }
    ],
+   "could_not_check": 0,
    "compare_kind": "share",
    "split_by": "lender",
    "level": "act",
@@ -7667,6 +7670,7 @@
      "size_text": null
     }
    ],
+   "could_not_check": 0,
    "compare_kind": "change",
    "split_by": "district office",
    "level": "act",
@@ -7885,6 +7889,7 @@
      "size_text": "13,743 loans first disbursed"
     }
    ],
+   "could_not_check": 0,
    "compare_kind": "limit",
    "split_by": "processing method",
    "level": "watch",
@@ -8743,6 +8748,7 @@
      "size_text": "2,741 loans approved"
     }
    ],
+   "could_not_check": 0,
    "compare_kind": "limit",
    "split_by": "lender",
    "level": "act",
@@ -8796,6 +8802,7 @@
      "size_text": null
     }
    ],
+   "could_not_check": 0,
    "compare_kind": "change",
    "split_by": null,
    "level": "ok",

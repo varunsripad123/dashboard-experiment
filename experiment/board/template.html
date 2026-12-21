@@ -86,7 +86,7 @@ function el(tag, attrs, ...kids) {
 }
 const day = d => new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
-const LEVELS = { ok: 0, watch: 1, act: 2 };
+const LEVELS = { ok: 0, unknown: 0.5, watch: 1, act: 2 };
 const OUTCOME = { approve: "Approved", escalate: "Escalated", dismiss: "Dismissed" };
 const KEY = "decision-board-v1";
 
@@ -145,11 +145,12 @@ function fullView(card, item) {
     if (change) out.push(r.before_text || "none", pct(r.compare));
     if (share) out.push(pct(r.compare));
     if (head.includes("Size")) out.push(r.size_text);
-    out.push(r.level === "act" ? "Needs action" : r.level === "watch" ? "Watch" : "Within limits");
+    out.push(r.level === "act" ? "Needs action" : r.level === "watch" ? "Watch" : r.level === "unknown" ? "Could not check" : "Within limits");
     return out;
   });
   return lazy("Overall view: all " + card.rows.length + " rows checked", () => el("div", null,
-    el("p", { class: "small" }, card.title + ". " + card.items.length + " flagged, " + (card.rows.length - card.items.length) + " within limits" +
+    el("p", { class: "small" }, card.title + ". " + card.items.length + " flagged, " + (card.rows.length - card.items.length - (card.could_not_check || 0)) + " within limits" +
+      (card.could_not_check ? ", " + card.could_not_check + " could not be checked" : "") +
       (card.not_checked ? ", " + card.not_checked + " more left out as too small" : "") + "."),
     table(head, body, right, n => item && rows[n].label === item.label)));
 }
@@ -224,7 +225,8 @@ function render(b) {
   app.append(
     el("h1", null, "Decision board"),
     el("p", { class: "sub" }, b.data + ", as of " + day(b.as_of) + ". " + b.cards.length + " rules, " +
-      b.cards.reduce((n, c) => n + c.checked, 0) + " rows checked, " + all.length + " flagged."),
+      b.cards.reduce((n, c) => n + c.checked, 0) + " rows checked, " + all.length + " flagged." +
+      (b.cards.some(c => c.could_not_check) ? " " + b.cards.reduce((n, c) => n + (c.could_not_check || 0), 0) + " rows could not be checked: open the overall view of a rule to see them." : "")),
     el("div", { class: "who" }, "Deciding as", who, store.list.length ? exp : null),
     el("div", { class: "counts" }, count(act.length, "need action", "act"), count(watch.length, "to watch", "watch"),
       count(decided.length, "already decided", ""), count(quiet.length, "rules with nothing flagged", "ok")));

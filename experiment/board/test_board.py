@@ -134,6 +134,16 @@ def main():
         check("decided at watch, now act: back on the board", state["r1", "AA"], "back")
         check("decision ran out: back on the board", state["r2", "Construction"], "back")
         check("no decision recorded: open", state["r3", "L1"], "open")
+        # a missing number is never "within limits", and limits can run downwards
+        lim = {"watch": 85, "act": 80}
+        check("no value: could not check, not ok", [B.level_of(None, lim, d) for d in ("above", "below", "up", "down")], ["unknown"] * 4)
+        check("limit below: on the lines and either side", [B.level_of(x, lim, "below") for x in (85.1, 85, 80.1, 80, 79)], ["ok", "watch", "watch", "act", "act"])
+        P.db("INSERT INTO loans (approval_date, project_state, loan_status, gross_approval) VALUES " + ", ".join(["('2016-03-01', 'GG', 'CANCLD', 1000)"] * 6), DB)
+        card = B.evaluate(dict(RULES["r1"], id="r1b", title="", owner="-", action="-", size={"measure": "approvals.loans", "at_least": 4},
+                               pick=dict(RULES["r1"]["pick"], measures=["approvals.charge_off_rate", "approvals.loans"])), cat, DB)
+        gg = [r for r in card["rows"] if r["label"] == "GG"][0]
+        check("a rate with nothing to divide by: shown as could not check", (gg["level"], gg["value_text"], card["could_not_check"], "GG" in [i["label"] for i in card["items"]]),
+              ("unknown", "no value", 1, False))
         # the period before
         d = datetime.date
         check("12 whole months before", B.previous_range(d(2025, 10, 1), d(2026, 9, 30)), (d(2024, 10, 1), d(2025, 9, 30)))

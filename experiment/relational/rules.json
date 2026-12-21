@@ -1,0 +1,78 @@
+{
+ "about": "Decision-board rules on the Fineract tables. Each rule's numbers come from more than one table, or are split by a field that sits several tables away. Same format as board/rules.json; the names come from relational/model.json. The limits are made up for the demonstration.",
+ "rules": [
+  {
+   "id": "branch-overdue-share",
+   "title": "Principal overdue as a share of principal outstanding, by client branch",
+   "pick": {"status": "ok", "measures": ["overdue_share", "principal_outstanding"], "group_by": ["client_branch"], "filters": [], "period": {"kind": "all"}, "top": null},
+   "watch": "overdue_share",
+   "check": {"type": "limit", "direction": "above", "watch": 12, "act": 13.5},
+   "size": {"measure": "principal_outstanding", "at_least": 300000, "label": "outstanding"},
+   "owner": "Credit risk",
+   "action": "Review collections at this branch and the officers with the most overdue.",
+   "explain": [{"by": "officer", "kind": "share", "measure": "principal_overdue", "of": "the overdue principal"},
+               {"by": "product", "kind": "worst", "size": {"measure": "principal_outstanding", "at_least": 50000, "label": "outstanding"}}]
+  },
+  {
+   "id": "branch-collection-rate",
+   "title": "Repayments taken in against what fell due, by client branch, last 3 months",
+   "pick": {"status": "ok", "measures": ["collection_rate", "amount_due"], "group_by": ["client_branch"], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 3}, "top": null},
+   "watch": "collection_rate",
+   "check": {"type": "limit", "direction": "below", "watch": 85, "act": 84},
+   "size": {"measure": "amount_due", "at_least": 100000, "label": "fell due"},
+   "owner": "Operations",
+   "action": "Check follow-up on missed instalments at this branch.",
+   "explain": [{"by": "product", "kind": "worst_low", "size": {"measure": "amount_due", "at_least": 20000, "label": "fell due"}}]
+  },
+  {
+   "id": "officer-arrears-share",
+   "title": "Share of an officer's active loans that are in arrears",
+   "pick": {"status": "ok", "measures": ["loans_in_arrears_share", "active_loans"], "group_by": ["officer"], "filters": [], "period": {"kind": "all"}, "top": null},
+   "watch": "loans_in_arrears_share",
+   "check": {"type": "limit", "direction": "above", "watch": 34, "act": 37},
+   "size": {"measure": "active_loans", "at_least": 100, "label": "active loans"},
+   "owner": "Branch management",
+   "action": "Go through this officer's overdue loans with them.",
+   "explain": [{"by": "client_branch", "kind": "share", "measure": "loans_in_arrears", "of": "this officer's loans in arrears"}]
+  },
+  {
+   "id": "officer-application-backlog",
+   "title": "Loan applications waiting, by officer",
+   "pick": {"status": "ok", "measures": ["applications_waiting"], "group_by": ["officer"], "filters": [], "period": {"kind": "all"}, "top": null, "keep_empty": true},
+   "watch": "applications_waiting",
+   "check": {"type": "limit", "direction": "above", "watch": 40, "act": 50},
+   "owner": "Branch management",
+   "action": "Move some of this officer's applications to another officer.",
+   "explain": [{"by": "loan_status", "kind": "share", "measure": "applications_waiting", "of": "the waiting applications"}]
+  },
+  {
+   "id": "region-lending-falling",
+   "title": "Principal paid out by client region, last 3 months against the 3 before",
+   "pick": {"status": "ok", "measures": ["amount_disbursed"], "group_by": ["client_region"], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 3}, "top": null},
+   "watch": "amount_disbursed",
+   "check": {"type": "change", "direction": "down", "watch": 25, "act": 45},
+   "size": {"measure": "amount_disbursed", "at_least": 500000, "on": "previous", "label": "paid out"},
+   "owner": "Regional lending",
+   "action": "Ask the region what changed: demand, staffing, or approvals.",
+   "explain": [{"by": "client_branch", "kind": "delta"}, {"by": "product", "kind": "delta"}]
+  },
+  {
+   "id": "branch-takings-falling",
+   "title": "Repayments taken in at each branch, last 3 months against the 3 before",
+   "pick": {"status": "ok", "measures": ["repayments_received"], "group_by": ["taken_at_branch"], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 3}, "top": null},
+   "watch": "repayments_received",
+   "check": {"type": "change", "direction": "down", "watch": 10, "act": 25},
+   "owner": "Operations",
+   "action": "Check whether clients have moved to paying at another branch."
+  },
+  {
+   "id": "branch-reversed-entries",
+   "title": "Each branch's share of reversed entries, last 12 months",
+   "pick": {"status": "ok", "measures": ["reversed_entries"], "group_by": ["taken_at_branch"], "filters": [], "period": {"kind": "last_n", "unit": "months", "n": 12}, "top": null},
+   "watch": "reversed_entries",
+   "check": {"type": "share", "watch": 12, "act": 15},
+   "owner": "Operations",
+   "action": "Check how payments are keyed in at this branch."
+  }
+ ]
+}
